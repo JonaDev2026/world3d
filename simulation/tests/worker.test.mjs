@@ -1,6 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createWorld, advanceDays, serializeWorld } from "../engine.mjs";
+import { createWorld, advanceDays, calendarDate, serializeWorld } from "../engine.mjs";
+import { advanceGeopolitics, assertGeopoliticsInvariants, ensureGeopolitics } from "../geopolitics.mjs";
+
+function advanceExpected(world, days) {
+  ensureGeopolitics(world);
+  let completed = 0;
+  while (completed < days) {
+    advanceGeopolitics(world);
+    const date = calendarDate(world.day);
+    const daysInYear = date.year % 4 === 0 && (date.year % 100 !== 0 || date.year % 400 === 0) ? 366 : 365;
+    const chunk = Math.min(30, days - completed, daysInYear - date.dayOfYear);
+    advanceDays(world, chunk);
+    completed += chunk;
+    assertGeopoliticsInvariants(world);
+  }
+}
 
 const listeners = new Set();
 globalThis.self = globalThis;
@@ -38,13 +53,15 @@ test("il Worker avanza a blocchi, crea checkpoint e recupera giorni offline in m
   const seed = "worker-deterministic-checkpoint";
   const ready = await dispatch("ready", { type: "init", seed, population: 24 });
   assert.equal(ready.view.summary.day, 0);
+  assert.equal(ready.view.capabilities.diplomacyAndWar, "basic");
+  assert.equal(ready.view.diplomacy.summary.relations, 0);
 
   const advanced = await dispatch("advanced", { type: "advance", days: 65, requestId: 1 });
   assert.equal(advanced.view.summary.day, 65);
   const snapshot = await dispatch("snapshot", { type: "snapshot", requestId: 2 });
 
   const expected = createWorld({ seed, population: 24 });
-  advanceDays(expected, 65);
+  advanceExpected(expected, 65);
   assert.equal(snapshot.serialized, serializeWorld(expected));
 
   const restored = await dispatch("ready", {
@@ -53,7 +70,7 @@ test("il Worker avanza a blocchi, crea checkpoint e recupera giorni offline in m
   assert.equal(restored.recoveredDays, 5);
   assert.equal(restored.view.summary.day, 70);
   const restoredSnapshot = await dispatch("snapshot", { type: "snapshot", requestId: 3 });
-  advanceDays(expected, 5);
+  advanceExpected(expected, 5);
   assert.equal(restoredSnapshot.serialized, serializeWorld(expected));
 });
 
