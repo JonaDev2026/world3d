@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="Simulazione autonoma e deterministica di una civiltà, con memoria storica e persistenza locale.">
+  <title>World3D — Simulazione di civiltà</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">WORLD3D · SISTEMA STORICO AUTONOMO</p>
+      <h1>Simulazione di civiltà</h1>
+      <p class="subtitle">Un mondo deterministico che evolve senza chiamate continue a modelli AI.</p>
+    </div>
+    <div class="runtime-state" aria-live="polite">
+      <span class="state-dot" id="state-dot"></span>
+      <span id="status-text">Inizializzazione</span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="setup-panel panel" id="setup-panel" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">CONDIZIONI INIZIALI</p>
+          <h2>Fondazione del mondo</h2>
+        </div>
+      </div>
+      <p class="muted">Vengono creati individui e un insediamento iniziale. Non esistono missioni, obiettivi o avvenimenti prestabiliti: gli sviluppi dipendono dalle regole del motore e dal seme scelto.</p>
+      <form id="setup-form" class="setup-form">
+        <label> Seme deterministico
+          <input id="seed-input" name="seed" value="world3d" maxlength="80" autocomplete="off" required>
+        </label>
+        <label> Popolazione iniziale
+          <input id="population-input" name="population" type="number" min="4" max="5000" step="1" value="48" required>
+        </label>
+        <button class="primary-button" type="submit">Avvia la simulazione</button>
+      </form>
+      <p class="form-note">Il seme e la popolazione iniziale vengono registrati nel primo salvataggio. Il calendario inizia dall'Anno 0.</p>
+    </section>
+
+    <section id="simulation-panel" hidden>
+      <section class="world-heading">
+        <div>
+          <p class="eyebrow">CALENDARIO DEL MONDO</p>
+          <h2 id="world-date">Anno 0</h2>
+          <p class="muted" id="world-day">Giorno 0</p>
+        </div>
+        <div class="world-heading-meta">
+          <span class="live-label"><span class="state-dot"></span> Evoluzione autonoma</span>
+          <span class="muted">1 giorno simulato ogni 10 secondi</span>
+        </div>
+      </section>
+
+      <section class="stats-grid" id="stats-grid" aria-label="Indicatori demografici e storici">
+        <article class="stat-card"><span>Popolazione viva</span><strong id="stat-population">—</strong><small id="stat-deaths">— decessi registrati</small></article>
+        <article class="stat-card"><span>Insediamenti</span><strong id="stat-settlements">—</strong><small id="stat-migrations">— migrazioni</small></article>
+        <article class="stat-card"><span>Persone infette</span><strong id="stat-infected">—</strong><small id="stat-outbreaks">— focolai attivi</small></article>
+        <article class="stat-card"><span>Conoscenze tecnologiche</span><strong id="stat-technologies">—</strong><small id="stat-knowledge">— tradizioni religiose</small></article>
+        <article class="stat-card"><span>Memoria storica</span><strong id="stat-events">—</strong><small id="stat-justice">— cause successorie pendenti</small></article>
+        <article class="stat-card"><span>Commercio</span><strong id="stat-trade">—</strong><small id="stat-routes">— rotte attive</small></article>
+      </section>
+
+      <div class="main-grid">
+        <section class="panel map-panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">GEOGRAFIA</p><h2>Insediamenti</h2></div>
+            <span class="panel-count" id="map-count">0</span>
+          </div>
+          <div class="map-frame">
+            <svg id="world-map" viewBox="0 0 100 100" role="img" aria-label="Mappa bidimensionale degli insediamenti"></svg>
+          </div>
+          <p class="map-note">Coordinate relative del modello. Le linee indicano rotte commerciali registrate.</p>
+        </section>
+
+        <section class="panel settlements-panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">DATI LOCALI</p><h2>Risorse e popolazione</h2></div>
+          </div>
+          <div id="settlement-list" class="settlement-list"><p class="muted">In attesa dei dati.</p></div>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">MEMORIA CONSULTABILE</p><h2>Cronologia</h2></div>
+            <span class="panel-count" id="history-count">0</span>
+          </div>
+          <ol id="history-list" class="history-list"><li class="muted">Nessun evento disponibile.</li></ol>
+        </section>
+
+        <section class="panel capabilities-panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">TRASPARENZA DEL MODELLO</p><h2>Sistemi implementati</h2></div>
+          </div>
+          <p class="muted">Le capacità del motore sono distinte dai servizi dell'applicazione. “Base” e “Parziale” indicano modelli limitati, non simulazioni complete.</p>
+          <div id="capability-list" class="capability-list"></div>
+          <div class="divider"></div>
+          <h3>Servizi dell'applicazione</h3>
+          <div id="application-capabilities" class="capability-list"></div>
+          <p class="form-note">Il recupero di una singola riapertura oltre 10.000 anni viene rifiutato per evitare un'elaborazione incontrollata; il checkpoint originale non viene sovrascritto.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="notice-panel" id="notice-panel" hidden role="status" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <span>World3D · Simulazione deterministica</span>
+    <span id="save-status">Salvataggio non ancora verificato</span>
+  </footer>
+</body>
+</html>
