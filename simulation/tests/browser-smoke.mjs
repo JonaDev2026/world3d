@@ -1,11 +1,10 @@
 import { createWorld, advanceDays, calendarDate, serializeWorld } from "../engine.mjs";
-import { advanceGeopolitics, assertGeopoliticsInvariants, ensureGeopolitics } from "../geopolitics.mjs";
+import { assertGeopoliticsInvariants, ensureGeopolitics } from "../geopolitics.mjs";
 
 function advanceExpected(world, days) {
   ensureGeopolitics(world);
   let completed = 0;
   while (completed < days) {
-    advanceGeopolitics(world);
     const date = calendarDate(world.day);
     const daysInYear = date.year % 4 === 0 && (date.year % 100 !== 0 || date.year % 400 === 0) ? 366 : 365;
     const chunk = Math.min(30, days - completed, daysInYear - date.dayOfYear);
