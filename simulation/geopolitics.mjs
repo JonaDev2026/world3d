@@ -1,4 +1,35 @@
-import { calendarDate } from "./engine.mjs";
+const MONTH_LENGTHS_COMMON = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const MONTH_LENGTHS_LEAP = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+function isLeapYear(year) {
+  return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+}
+
+function daysBeforeYear(year) {
+  return 365 * year + Math.floor((year + 3) / 4) - Math.floor((year + 99) / 100)
+    + Math.floor((year + 399) / 400);
+}
+
+function calendarDate(dayIndex) {
+  let remaining = dayIndex, year = 0;
+  while (remaining >= (isLeapYear(year) ? 366 : 365)) {
+    remaining -= isLeapYear(year) ? 366 : 365;
+    year += 1;
+  }
+  const lengths = isLeapYear(year) ? MONTH_LENGTHS_LEAP : MONTH_LENGTHS_COMMON;
+  let month = 0;
+  while (remaining >= lengths[month]) {
+    remaining -= lengths[month];
+    month += 1;
+  }
+  return {
+    year,
+    month: month + 1,
+    day: remaining + 1,
+    dayOfYear: dayIndex - daysBeforeYear(year),
+    dayIndex
+  };
+}
 
 const GEOPOLITICS_SCHEMA = 1;
 const CONTACT_RADIUS = 60;
