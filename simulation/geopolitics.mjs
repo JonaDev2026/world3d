@@ -453,8 +453,25 @@ function advanceWars(world, state) {
   }
 }
 
+function expireTreatiesOnCurrentDay(world, state) {
+  for (const treaty of state.treaties) {
+    if (treaty.status !== "active" || treaty.expiresDay > world.day) continue;
+    treaty.status = "expired";
+    recordEvent(world, "trattato_scaduto", "È scaduto il trattato di " + treaty.kind,
+      [{ kind: "scadenza_naturale", expiresDay: treaty.expiresDay }],
+      [{ kind: "trattato_non_piu_vincolante", treatyId: treaty.id }], treaty.settlementIds);
+    const relation = relationFor(state, ...treaty.settlementIds);
+    if (!relation) continue;
+    const activeWar = activeWarFor(state, ...treaty.settlementIds);
+    relation.status = activeWar ? "war"
+      : hasTreaty(state, ...treaty.settlementIds, ["alleanza_difensiva"]) ? "allied"
+        : relation.score >= 28 ? "friendly" : relation.score <= -30 ? "hostile" : "neutral";
+  }
+}
+
 export function advanceGeopolitics(world) {
   const state = ensureGeopolitics(world);
+  expireTreatiesOnCurrentDay(world, state);
   const date = calendarDate(world.day);
   if (date.year === 0 || date.dayOfYear !== 0) return state;
   updateRelationsAndTreaties(world, state);
