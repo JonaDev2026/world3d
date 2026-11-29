@@ -522,9 +522,10 @@ function updateRelationsAndTreaties(world, state) {
       let relation = relationFor(state, first.id, second.id);
       if (!relation) relation = establishContact(world, state, first, second, distance,
         populations.get(first.id), populations.get(second.id));
-      if (relation.lastUpdatedDay !== world.day) updateRelation(world, state, relation, first, second, populations);
+      const relationNeedsUpdate = relation.lastUpdatedDay !== world.day;
+      if (relationNeedsUpdate) updateRelation(world, state, relation, first, second, populations);
       maybeDeclareWar(world, state, relation, first, second, populations);
-      exchangeCulture(world, state, relation, first, second);
+      if (relationNeedsUpdate) exchangeCulture(world, state, relation, first, second);
     }
   }
   return populations;
