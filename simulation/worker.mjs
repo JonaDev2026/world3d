@@ -1,12 +1,19 @@
 import {
   SIMULATION_CAPABILITIES,
   advanceDays,
+  calendarDate,
   createWorld,
   deserializeWorld,
   historySince,
   serializeWorld,
   worldSummary
 } from "./engine.mjs";
+import {
+  advanceGeopolitics,
+  assertGeopoliticsInvariants,
+  ensureGeopolitics,
+  geopoliticsView
+} from "./geopolitics.mjs";
 
 let world = null;
 const queue = [];
@@ -27,14 +34,23 @@ function buildView() {
     if (person.infection) entry.infected += 1;
     populationBySettlement.set(person.settlementId, entry);
   }
+  const diplomacy = geopoliticsView(world);
+  const controlBySettlement = new Map(diplomacy.territorialControl.map((entry) => [entry.settlementId, entry.controllerSettlementId]));
   return {
-    summary: worldSummary(world),
+    summary: {
+      ...worldSummary(world),
+      diplomaticRelations: diplomacy.summary.relations,
+      activeTreaties: diplomacy.summary.activeTreaties,
+      activeWars: diplomacy.summary.activeWars,
+      occupiedSettlements: diplomacy.summary.occupiedSettlements
+    },
     settlements: world.settlements.map((settlement) => ({
       id: settlement.id,
       name: settlement.name,
       x: settlement.x,
       y: settlement.y,
       foundedDay: settlement.foundedDay,
+      controlledBySettlementId: controlBySettlement.get(settlement.id) ?? null,
       population: populationBySettlement.get(settlement.id) ?? { population: 0, adults: 0, minors: 0, infected: 0 },
       resources: { ...settlement.resources },
       fields: settlement.fields,
@@ -51,29 +67,34 @@ function buildView() {
       tradeCount: route.tradeCount,
       totalValue: route.totalValue
     })),
+    diplomacy,
     events: historySince(world, 0, 100),
-    capabilities: SIMULATION_CAPABILITIES
+    capabilities: Object.freeze({ ...SIMULATION_CAPABILITIES, diplomacyAndWar: "basic", diplomacyWarAndMigration: "partial" })
   };
 }
-
 async function advanceInChunks(days, phase, requestId = null) {
   if (!Number.isSafeInteger(days) || days < 0 || days > 3_650_000) {
     throw new RangeError("Intervallo di avanzamento non valido");
   }
   let completed = 0;
   while (completed < days) {
-    const chunk = Math.min(30, days - completed);
+    advanceGeopolitics(world);
+    const date = calendarDate(world.day);
+    const daysInYear = date.year % 4 === 0 && (date.year % 100 !== 0 || date.year % 400 === 0) ? 366 : 365;
+    const chunk = Math.min(30, days - completed, daysInYear - date.dayOfYear);
     advanceDays(world, chunk);
     completed += chunk;
+    assertGeopoliticsInvariants(world);
     send({ type: "progress", phase, requestId, completed, total: days, day: world.day });
     if (completed < days) await new Promise((resolve) => setTimeout(resolve, 0));
   }
 }
-
 async function handle(message) {
   if (message.type === "init") {
     world = message.snapshot ? deserializeWorld(message.snapshot)
       : createWorld({ seed: message.seed ?? "world3d", population: message.population ?? 48 });
+    ensureGeopolitics(world);
+    assertGeopoliticsInvariants(world);
     const elapsedDays = message.elapsedDays ?? 0;
     if (elapsedDays > 0) await advanceInChunks(elapsedDays, "recupero");
     send({ type: "ready", recoveredDays: elapsedDays, view: buildView() });
