@@ -1,0 +1,112 @@
+import {
+  SIMULATION_CAPABILITIES,
+  advanceDays,
+  createWorld,
+  deserializeWorld,
+  historySince,
+  serializeWorld,
+  worldSummary
+} from "./engine.mjs";
+
+let world = null;
+const queue = [];
+let processing = false;
+
+function send(message) {
+  self.postMessage(message);
+}
+
+function buildView() {
+  const living = world.people.filter((person) => person.alive);
+  const populationBySettlement = new Map();
+  for (const person of living) {
+    const entry = populationBySettlement.get(person.settlementId) ?? { population: 0, adults: 0, minors: 0, infected: 0 };
+    entry.population += 1;
+    if (person.ageDays >= 18 * 365.2425) entry.adults += 1;
+    else entry.minors += 1;
+    if (person.infection) entry.infected += 1;
+    populationBySettlement.set(person.settlementId, entry);
+  }
+  return {
+    summary: worldSummary(world),
+    settlements: world.settlements.map((settlement) => ({
+      id: settlement.id,
+      name: settlement.name,
+      x: settlement.x,
+      y: settlement.y,
+      foundedDay: settlement.foundedDay,
+      population: populationBySettlement.get(settlement.id) ?? { population: 0, adults: 0, minors: 0, infected: 0 },
+      resources: { ...settlement.resources },
+      fields: settlement.fields,
+      knowledge: settlement.knowledge,
+      technologies: [...settlement.technologies],
+      activeOutbreaks: [...settlement.health.activeOutbreaks],
+      tradeImported: settlement.statistics.tradeImported,
+      tradeExported: settlement.statistics.tradeExported
+    })),
+    tradeRoutes: world.tradeRoutes.map((route) => ({
+      id: route.id,
+      settlementIds: [...route.settlementIds],
+      status: route.status,
+      tradeCount: route.tradeCount,
+      totalValue: route.totalValue
+    })),
+    events: historySince(world, 0, 100),
+    capabilities: SIMULATION_CAPABILITIES
+  };
+}
+
+async function advanceInChunks(days, phase, requestId = null) {
+  if (!Number.isSafeInteger(days) || days < 0 || days > 3_650_000) {
+    throw new RangeError("Intervallo di avanzamento non valido");
+  }
+  let completed = 0;
+  while (completed < days) {
+    const chunk = Math.min(30, days - completed);
+    advanceDays(world, chunk);
+    completed += chunk;
+    send({ type: "progress", phase, requestId, completed, total: days, day: world.day });
+    if (completed < days) await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+}
+
+async function handle(message) {
+  if (message.type === "init") {
+    world = message.snapshot ? deserializeWorld(message.snapshot)
+      : createWorld({ seed: message.seed ?? "world3d", population: message.population ?? 48 });
+    const elapsedDays = message.elapsedDays ?? 0;
+    if (elapsedDays > 0) await advanceInChunks(elapsedDays, "recupero");
+    send({ type: "ready", recoveredDays: elapsedDays, view: buildView() });
+    return;
+  }
+  if (!world) throw new Error("Il motore non è stato inizializzato");
+  if (message.type === "advance") {
+    await advanceInChunks(message.days, "avanzamento", message.requestId ?? null);
+    send({ type: "advanced", requestId: message.requestId ?? null, view: buildView() });
+    return;
+  }
+  if (message.type === "snapshot") {
+    send({ type: "snapshot", requestId: message.requestId, serialized: serializeWorld(world) });
+    return;
+  }
+  throw new Error(`Comando sconosciuto: ${message.type}`);
+}
+
+async function processQueue() {
+  if (processing) return;
+  processing = true;
+  while (queue.length) {
+    const message = queue.shift();
+    try {
+      await handle(message);
+    } catch (error) {
+      send({ type: "error", requestId: message.requestId ?? null, message: error?.message ?? String(error) });
+    }
+  }
+  processing = false;
+}
+
+self.onmessage = (event) => {
+  queue.push(event.data);
+  void processQueue();
+};
