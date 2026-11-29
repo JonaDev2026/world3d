@@ -1506,6 +1506,7 @@ export const SIMULATION_CAPABILITIES = Object.freeze({
   familyMigration: "basic",
   migration: "basic",
   diplomacyAndWar: "basic",
+  diplomaticTreatyExpiry: true,
   diplomacyWarAndMigration: "partial",
   browserPersistenceAndOfflineCatchup: "not_implemented"
 });
