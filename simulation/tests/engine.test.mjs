@@ -160,6 +160,7 @@ test("le capacità dichiarate distinguono i sistemi parziali o non implementati"
   assert.equal(SIMULATION_CAPABILITIES.migration, "basic");
   assert.equal(SIMULATION_CAPABILITIES.diplomacyAndWar, "basic");
   assert.equal(SIMULATION_CAPABILITIES.diplomaticTreatyExpiry, true);
+  assert.equal(SIMULATION_CAPABILITIES.interSettlementCulturalDiffusion, "basic");
   assert.equal(SIMULATION_CAPABILITIES.diplomacyWarAndMigration, "partial");
   assert.equal(SIMULATION_CAPABILITIES.browserPersistenceAndOfflineCatchup, "not_implemented");
 });
