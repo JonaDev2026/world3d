@@ -232,6 +232,9 @@ test("commercio e cooperazione diffondono lentamente tratti e credenze tra comun
   assert.ok(event.effects[0].distanzaDopo < event.effects[0].distanzaPrima);
   assert.ok(world.events.length > eventsBeforeExchange);
   assertWorldInvariants(world);
+  const checkpoint = serializeWorld(world);
+  advanceGeopolitics(world);
+  assert.equal(serializeWorld(world), checkpoint);
 });
 
 test("la sola vicinanza diplomatica non altera la cultura senza scambi o trattati cooperativi", () => {
