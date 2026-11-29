@@ -28,7 +28,8 @@ const engineCapabilityLabels = [
   ["Commercio tra insediamenti", "interSettlementTrade"],
   ["Migrazioni", "migration"],
   ["Diplomazia e guerre", "diplomacyAndWar"],
-  ["Scadenza puntuale dei trattati", "diplomaticTreatyExpiry"]
+  ["Scadenza puntuale dei trattati", "diplomaticTreatyExpiry"],
+  ["Scambio culturale tra insediamenti", "interSettlementCulturalDiffusion"]
 ];
 
 let database = null;
