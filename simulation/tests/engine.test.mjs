@@ -158,7 +158,7 @@ test("le capacità dichiarate distinguono i sistemi parziali o non implementati"
   assert.equal(SIMULATION_CAPABILITIES.settlements, "multiple_settlements_basic");
   assert.equal(SIMULATION_CAPABILITIES.familyMigration, "basic");
   assert.equal(SIMULATION_CAPABILITIES.migration, "basic");
-  assert.equal(SIMULATION_CAPABILITIES.diplomacyAndWar, "not_implemented");
+  assert.equal(SIMULATION_CAPABILITIES.diplomacyAndWar, "basic");
   assert.equal(SIMULATION_CAPABILITIES.diplomacyWarAndMigration, "partial");
   assert.equal(SIMULATION_CAPABILITIES.browserPersistenceAndOfflineCatchup, "not_implemented");
 });
