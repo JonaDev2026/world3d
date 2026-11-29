@@ -63,6 +63,7 @@
         <article class="stat-card"><span>Conoscenze tecnologiche</span><strong id="stat-technologies">—</strong><small id="stat-knowledge">— tradizioni religiose</small></article>
         <article class="stat-card"><span>Memoria storica</span><strong id="stat-events">—</strong><small id="stat-justice">— cause successorie pendenti</small></article>
         <article class="stat-card"><span>Commercio</span><strong id="stat-trade">—</strong><small id="stat-routes">— rotte attive</small></article>
+        <article class="stat-card"><span>Relazioni diplomatiche</span><strong id="stat-diplomacy">—</strong><small id="stat-wars">— conflitti attivi</small></article>
       </section>
 
       <div class="main-grid">
@@ -74,7 +75,7 @@
           <div class="map-frame">
             <svg id="world-map" viewBox="0 0 100 100" role="img" aria-label="Mappa bidimensionale degli insediamenti"></svg>
           </div>
-          <p class="map-note">Coordinate relative del modello. Le linee indicano rotte commerciali registrate.</p>
+          <p class="map-note">Coordinate relative. Le linee verdi indicano rotte commerciali, quelle rosse conflitti armati; i punti color ambra sono territori occupati.</p>
         </section>
 
         <section class="panel settlements-panel">
@@ -82,6 +83,14 @@
             <div><p class="eyebrow">DATI LOCALI</p><h2>Risorse e popolazione</h2></div>
           </div>
           <div id="settlement-list" class="settlement-list"><p class="muted">In attesa dei dati.</p></div>
+        </section>
+
+        <section class="panel diplomacy-panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">RELAZIONI TRA COMUNITÀ</p><h2>Diplomazia e conflitti</h2></div>
+            <span class="panel-count" id="diplomacy-count">0</span>
+          </div>
+          <div id="diplomacy-list" class="diplomacy-list"><p class="muted">Nessuna relazione diplomatica registrata.</p></div>
         </section>
 
         <section class="panel history-panel">
