@@ -9,7 +9,6 @@ import {
   worldSummary
 } from "./engine.mjs";
 import {
-  advanceGeopolitics,
   assertGeopoliticsInvariants,
   ensureGeopolitics,
   geopoliticsView
@@ -78,7 +77,6 @@ async function advanceInChunks(days, phase, requestId = null) {
   }
   let completed = 0;
   while (completed < days) {
-    advanceGeopolitics(world);
     const date = calendarDate(world.day);
     const daysInYear = date.year % 4 === 0 && (date.year % 100 !== 0 || date.year % 400 === 0) ? 366 : 365;
     const chunk = Math.min(30, days - completed, daysInYear - date.dayOfYear);
