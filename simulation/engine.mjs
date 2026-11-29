@@ -1,5 +1,5 @@
 import { isAdult, isValidGuardian, reassignGuardianships, selectGuardian } from "./kinship.mjs";
-import { advanceGeopolitics } from "./geopolitics.mjs";
+import { advanceGeopolitics, assertGeopoliticsInvariants } from "./geopolitics.mjs";
 
 const SCHEMA_VERSION = 7;
 const MAX_SETTLEMENTS = 16;
@@ -1471,6 +1471,7 @@ export function assertWorldInvariants(world) {
   }
   assert(world.nextIds.case > maximumCaseId, "Contatore delle cause successorie non valido");
   assert(world.nextIds.route > maximumRouteId, "Contatore delle rotte commerciali non valido");
+  if (world.diplomacy) assertGeopoliticsInvariants(world);
   for (const [kind, next] of Object.entries(world.nextIds)) {
     assert(Number.isSafeInteger(next) && next > 0, `Contatore ${kind} non valido`);
   }
