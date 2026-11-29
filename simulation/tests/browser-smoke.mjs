@@ -1,4 +1,19 @@
-import { createWorld, advanceDays, serializeWorld } from "../engine.mjs";
+import { createWorld, advanceDays, calendarDate, serializeWorld } from "../engine.mjs";
+import { advanceGeopolitics, assertGeopoliticsInvariants, ensureGeopolitics } from "../geopolitics.mjs";
+
+function advanceExpected(world, days) {
+  ensureGeopolitics(world);
+  let completed = 0;
+  while (completed < days) {
+    advanceGeopolitics(world);
+    const date = calendarDate(world.day);
+    const daysInYear = date.year % 4 === 0 && (date.year % 100 !== 0 || date.year % 400 === 0) ? 366 : 365;
+    const chunk = Math.min(30, days - completed, daysInYear - date.dayOfYear);
+    advanceDays(world, chunk);
+    completed += chunk;
+    assertGeopoliticsInvariants(world);
+  }
+}
 import { acquireWorldLease, openWorldDatabase, readWorldCheckpoint, releaseWorldLease, renewWorldLease, writeWorldCheckpoint } from "../browser-store.mjs";
 import { DAY_DURATION_MS, calculateCatchUp } from "../clock.mjs";
 
@@ -53,7 +68,7 @@ async function run() {
     await waitFor(firstWorker, "ready", () => firstWorker.postMessage({ type: "init", seed: "browser-smoke", population: 12 }));
     await waitFor(firstWorker, "advanced", () => firstWorker.postMessage({ type: "advance", days: 5, requestId: 1 }));
     const snapshotMessage = await waitFor(firstWorker, "snapshot", () => firstWorker.postMessage({ type: "snapshot", requestId: 2 }));
-    advanceDays(first, 5);
+    advanceExpected(first, 5);
     if (snapshotMessage.serialized !== serializeWorld(first)) throw new Error("Il Worker non coincide con il motore deterministico atteso");
 
     const anchorAt = Date.now() - DAY_DURATION_MS * 2;
@@ -67,7 +82,7 @@ async function run() {
     const restored = await waitFor(secondWorker, "ready", () => secondWorker.postMessage({
       type: "init", snapshot: stored.serialized, elapsedDays: catchUp.days
     }));
-    advanceDays(first, 2);
+    advanceExpected(first, 2);
     if (restored.view.summary.day !== first.day) throw new Error("Il recupero offline non ha ripristinato il giorno atteso");
     const restoredSnapshot = await waitFor(secondWorker, "snapshot", () => secondWorker.postMessage({ type: "snapshot", requestId: 3 }));
     if (restoredSnapshot.serialized !== serializeWorld(first)) throw new Error("La continuazione dopo il recupero non è deterministica");
