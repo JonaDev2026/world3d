@@ -121,14 +121,27 @@ function renderMap(view) {
     line.setAttribute("class", "map-link");
     svg.append(line);
   }
+  for (const war of view.diplomacy.wars) {
+    const first = byId.get(war.aggressorId), second = byId.get(war.defenderId);
+    if (!first || !second) continue;
+    const line = document.createElementNS(namespace, "line");
+    line.setAttribute("x1", first.x); line.setAttribute("y1", first.y);
+    line.setAttribute("x2", second.x); line.setAttribute("y2", second.y);
+    line.setAttribute("class", "map-conflict");
+    svg.append(line);
+  }
   for (const settlement of view.settlements) {
     const group = document.createElementNS(namespace, "g");
+    const controller = settlement.controlledBySettlementId === null
+      ? null : byId.get(settlement.controlledBySettlementId);
     const point = document.createElementNS(namespace, "circle");
     point.setAttribute("cx", settlement.x); point.setAttribute("cy", settlement.y);
     point.setAttribute("r", Math.min(4, 1.8 + Math.sqrt(settlement.population.population) / 5));
-    point.setAttribute("class", "map-point");
+    point.setAttribute("class", controller ? "map-point occupied" : "map-point");
     const title = document.createElementNS(namespace, "title");
-    title.textContent = `${settlement.name}: ${settlement.population.population} abitanti`;
+    title.textContent = controller
+      ? settlement.name + ": " + settlement.population.population + " abitanti · sotto il controllo di " + controller.name
+      : settlement.name + ": " + settlement.population.population + " abitanti";
     point.append(title);
     const label = document.createElementNS(namespace, "text");
     label.setAttribute("x", settlement.x + 2.4); label.setAttribute("y", settlement.y - 2.2);
@@ -139,7 +152,6 @@ function renderMap(view) {
   }
   $("map-count").textContent = String(view.settlements.length);
 }
-
 function renderSettlements(view) {
   const root = $("settlement-list");
   if (!view.settlements.length) {
@@ -152,15 +164,19 @@ function renderSettlements(view) {
     `).join("");
     const details = `${formatNumber(settlement.population.population)} abitanti · ${formatNumber(settlement.population.adults)} adulti · ${formatNumber(settlement.population.minors)} minori`;
     const technologies = settlement.technologies.length ? settlement.technologies.map(escapeHtml).join(", ") : "nessuna tecnologia sbloccata";
+    const controller = settlement.controlledBySettlementId === null ? null
+      : view.settlements.find((candidate) => candidate.id === settlement.controlledBySettlementId);
+    const sovereignty = controller
+      ? `<p class="settlement-meta">Sotto il controllo politico di ${escapeHtml(controller.name)}</p>` : "";
     return `<article class="settlement-card">
       <div class="settlement-title"><span>${escapeHtml(settlement.name)}</span><span>${formatNumber(settlement.population.infected)} infetti</span></div>
       <p class="settlement-meta">${details} · Campi ${formatNumber(settlement.fields)} · Conoscenza ${formatNumber(settlement.knowledge)}</p>
+      ${sovereignty}
       <div class="resource-grid">${resources}</div>
       <p class="settlement-meta" style="margin:10px 0 0">Tecnologie: ${technologies}</p>
     </article>`;
   }).join("");
 }
-
 function renderHistory(view) {
   const events = [...view.events].reverse();
   $("history-count").textContent = String(view.summary.events);
@@ -175,6 +191,48 @@ function renderHistory(view) {
       <span class="event-type">${escapeHtml(event.type)} · ${event.causes.length} cause · ${event.effects.length} conseguenze</span>
     </li>
   `).join("");
+}
+
+
+function renderDiplomacy(view) {
+  const diplomacy = view.diplomacy ?? { relations: [], treaties: [], wars: [], territorialControl: [] };
+  const root = $("diplomacy-list");
+  $("diplomacy-count").textContent = String(diplomacy.relations.length);
+  const statusLabels = { neutral: "Neutrale", friendly: "Cordiale", hostile: "Ostilità", allied: "Alleanza", war: "In guerra" };
+  const treatyLabels = {
+    non_aggressione: "Non aggressione",
+    cooperazione_commerciale: "Cooperazione commerciale",
+    alleanza_difensiva: "Alleanza difensiva",
+    pace: "Pace"
+  };
+  const cards = [];
+  for (const war of diplomacy.wars) {
+    cards.push(`<article class="diplomacy-card conflict">
+      <div class="diplomacy-title"><strong>${escapeHtml(war.aggressorName)} → ${escapeHtml(war.defenderName)}</strong><span>Conflitto attivo</span></div>
+      <p class="diplomacy-meta">${formatNumber(war.battles)} battaglie · avanzamento ${war.attackerProgress}–${war.defenderProgress}</p>
+    </article>`);
+  }
+  for (const relation of diplomacy.relations) {
+    const names = (relation.names ?? relation.settlementIds.map((id) => "Insediamento " + id)).map(escapeHtml);
+    cards.push(`<article class="diplomacy-card">
+      <div class="diplomacy-title"><strong>${names[0]} ↔ ${names[1]}</strong><span>${statusLabels[relation.status] ?? "Non classificata"}</span></div>
+      <p class="diplomacy-meta">Relazione ${formatNumber(relation.score)} · fiducia ${formatNumber(relation.trust * 100)}% · rimostranze ${formatNumber(relation.grievances)}</p>
+    </article>`);
+  }
+  for (const treaty of diplomacy.treaties) {
+    const names = (treaty.names ?? treaty.settlementIds.map((id) => "Insediamento " + id)).map(escapeHtml);
+    cards.push(`<article class="diplomacy-card treaty">
+      <div class="diplomacy-title"><strong>${names[0]} ↔ ${names[1]}</strong><span>${treatyLabels[treaty.kind] ?? escapeHtml(treaty.kind)}</span></div>
+      <p class="diplomacy-meta">Trattato in vigore · scadenza giorno ${formatNumber(treaty.expiresDay)}</p>
+    </article>`);
+  }
+  for (const control of diplomacy.territorialControl) {
+    cards.push(`<article class="diplomacy-card occupation">
+      <div class="diplomacy-title"><strong>${escapeHtml(control.settlementName)}</strong><span>Territorio occupato</span></div>
+      <p class="diplomacy-meta">Amministrato da ${escapeHtml(control.controllerName)} · dal giorno ${formatNumber(control.sinceDay)}</p>
+    </article>`);
+  }
+  root.innerHTML = cards.length ? cards.join("") : '<p class="muted">Non sono ancora emerse relazioni diplomatiche tra insediamenti.</p>';
 }
 
 function render(view) {
@@ -194,12 +252,14 @@ function render(view) {
   $("stat-justice").textContent = `${formatNumber(summary.pendingJusticeCases)} cause successorie pendenti`;
   $("stat-trade").textContent = formatNumber(summary.tradeExchanges);
   $("stat-routes").textContent = `${formatNumber(summary.tradeRoutes)} rotte attive`;
+  $("stat-diplomacy").textContent = formatNumber(summary.diplomaticRelations);
+  $("stat-wars").textContent = `${formatNumber(summary.activeWars)} conflitti attivi · ${formatNumber(summary.occupiedSettlements)} territori occupati`;
   renderMap(view);
   renderSettlements(view);
   renderHistory(view);
+  renderDiplomacy(view);
   renderCapabilities(view.capabilities);
 }
-
 function consumeElapsed(elapsedMs) {
   const result = accumulateElapsed(remainderMs, elapsedMs, DAY_DURATION_MS);
   remainderMs = result.remainderMs;
