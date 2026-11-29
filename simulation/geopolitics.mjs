@@ -261,6 +261,88 @@ function updateRelation(world, state, relation, first, second, populations) {
       : relation.score >= 28 ? "friendly" : relation.score <= -30 ? "hostile" : "neutral";
 }
 
+const CULTURAL_KEYS = ["cooperation", "curiosity", "spirituality", "tradition"];
+
+function culturalProfile(residents) {
+  const count = Math.max(1, residents.length);
+  const traits = Object.fromEntries(CULTURAL_KEYS.map((key) => [key,
+    residents.reduce((sum, person) => sum + (person.culture?.[key] ?? 0.5), 0) / count]));
+  const beliefs = [0, 1, 2].map((index) => residents.reduce((sum, person) =>
+    sum + (person.culture?.beliefVector?.[index] ?? 0.5), 0) / count);
+  return { traits, beliefs };
+}
+
+function culturalDistance(first, second) {
+  const traitDistance = CULTURAL_KEYS.reduce((sum, key) =>
+    sum + Math.abs(first.traits[key] - second.traits[key]), 0);
+  const beliefDistance = first.beliefs.reduce((sum, value, index) =>
+    sum + Math.abs(value - second.beliefs[index]), 0);
+  return (traitDistance + beliefDistance) / (CULTURAL_KEYS.length + 3);
+}
+
+function exchangeCulture(world, state, relation, first, second) {
+  if (activeWarFor(state, first.id, second.id)) return;
+  const trade = world.tradeRoutes.find((route) => route.status === "active"
+    && pairKey(...route.settlementIds) === pairKey(first.id, second.id));
+  const cooperativeTreaties = activeTreatiesFor(state, first.id, second.id)
+    .filter((treaty) => ["cooperazione_commerciale", "alleanza_difensiva"].includes(treaty.kind));
+  if (!trade && cooperativeTreaties.length === 0) return;
+
+  const firstResidents = livingPopulation(world, first.id).sort((a, b) => a.id - b.id);
+  const secondResidents = livingPopulation(world, second.id).sort((a, b) => a.id - b.id);
+  if (firstResidents.length === 0 || secondResidents.length === 0) return;
+  const firstProfile = culturalProfile(firstResidents);
+  const secondProfile = culturalProfile(secondResidents);
+  const distanceBefore = culturalDistance(firstProfile, secondProfile);
+  if (distanceBefore < 0.015) return;
+
+  const exposure = clamp((trade ? 0.24 : 0.06)
+    + (cooperativeTreaties.length > 0 ? 0.16 : 0) + relation.trust * 0.12, 0, 0.65);
+  const adaptation = trade ? 0.02 : 0.009;
+  const diffuse = (residents, source) => {
+    const changed = [];
+    for (const person of residents) {
+      if (!person.culture || random(world) >= exposure) continue;
+      let modified = false;
+      for (const key of CULTURAL_KEYS) {
+        const previous = person.culture[key] ?? 0.5;
+        const next = clamp(previous + (source.traits[key] - previous) * adaptation, 0, 1);
+        if (Math.abs(next - previous) > 1e-9) {
+          person.culture[key] = next;
+          modified = true;
+        }
+      }
+      if (!Array.isArray(person.culture.beliefVector)) person.culture.beliefVector = [0.5, 0.5, 0.5];
+      for (let index = 0; index < 3; index += 1) {
+        const previous = person.culture.beliefVector[index] ?? 0.5;
+        const next = clamp(previous + (source.beliefs[index] - previous) * adaptation * 0.7, 0, 1);
+        if (Math.abs(next - previous) > 1e-9) {
+          person.culture.beliefVector[index] = next;
+          modified = true;
+        }
+      }
+      if (modified) changed.push(person.id);
+    }
+    return changed;
+  };
+  const changedFirst = diffuse(firstResidents, secondProfile);
+  const changedSecond = diffuse(secondResidents, firstProfile);
+  if (changedFirst.length + changedSecond.length === 0) return;
+  const distanceAfter = culturalDistance(culturalProfile(firstResidents), culturalProfile(secondResidents));
+  if (distanceAfter >= distanceBefore) return;
+
+  const event = recordEvent(world, "diffusione_culturale",
+    "Gli scambi tra " + first.name + " e " + second.name + " hanno favorito la circolazione di pratiche e credenze",
+    [{ kind: "relazione_diplomatica", relationId: relation.id, fiducia: relation.trust },
+      { kind: "rotta_commerciale", routeId: trade?.id ?? null },
+      { kind: "trattati_cooperativi", treatyIds: cooperativeTreaties.map((treaty) => treaty.id) },
+      { kind: "distanza_culturale_iniziale", valore: distanceBefore }],
+    [{ kind: "adattamento_culturale", primoInsediamento: changedFirst.length,
+      secondoInsediamento: changedSecond.length, distanzaPrima: distanceBefore, distanzaDopo: distanceAfter }],
+    [first.id, second.id]);
+  event.personIds = [...changedFirst, ...changedSecond];
+}
+
 function militaryStrength(world, settlement, residents, defending = false) {
   const adults = residents.filter((person) => person.ageDays >= ADULT_AGE_DAYS);
   if (adults.length === 0) return 0;
@@ -442,6 +524,7 @@ function updateRelationsAndTreaties(world, state) {
         populations.get(first.id), populations.get(second.id));
       if (relation.lastUpdatedDay !== world.day) updateRelation(world, state, relation, first, second, populations);
       maybeDeclareWar(world, state, relation, first, second, populations);
+      exchangeCulture(world, state, relation, first, second);
     }
   }
   return populations;
