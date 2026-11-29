@@ -1,4 +1,5 @@
 import { isAdult, isValidGuardian, reassignGuardianships, selectGuardian } from "./kinship.mjs";
+import { advanceGeopolitics } from "./geopolitics.mjs";
 
 const SCHEMA_VERSION = 7;
 const MAX_SETTLEMENTS = 16;
@@ -1158,6 +1159,7 @@ export function advanceDays(world, count = 1) {
   assertWorldInvariants(world);
   assert(Number.isSafeInteger(count) && count >= 0 && count <= 1_000_000, "Numero di giorni non valido");
   for (let i = 0; i < count; i += 1) {
+    advanceGeopolitics(world);
     const date = calendarDate(world.day);
     for (const settlement of [...world.settlements]) advanceSettlement(world, settlement);
     if (date.dayOfYear === 0 && date.year > 0) advanceTrade(world);
@@ -1502,7 +1504,7 @@ export const SIMULATION_CAPABILITIES = Object.freeze({
   settlements: "multiple_settlements_basic",
   familyMigration: "basic",
   migration: "basic",
-  diplomacyAndWar: "not_implemented",
+  diplomacyAndWar: "basic",
   diplomacyWarAndMigration: "partial",
   browserPersistenceAndOfflineCatchup: "not_implemented"
 });
