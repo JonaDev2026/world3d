@@ -163,3 +163,30 @@ test("le invarianti rifiutano relazioni diplomatiche duplicate", () => {
   world.diplomacy.nextIds.relation = 100;
   assert.throws(() => assertGeopoliticsInvariants(world), /Relazione diplomatica duplicata/);
 });
+
+test("i trattati scadono nel giorno esatto anche fuori dal rinnovo annuale", () => {
+  const world = makeTwoSettlements("exact-treaty-expiry");
+  advanceGeopolitics(world);
+  const relation = world.diplomacy.relations[0];
+  relation.score = 90;
+  advanceToNextYear(world);
+  advanceGeopolitics(world);
+  const alliance = world.diplomacy.treaties.find((treaty) =>
+    treaty.kind === "alleanza_difensiva" && treaty.status === "active");
+  assert.ok(alliance);
+  alliance.expiresDay = world.day + 1;
+
+  world.day += 1;
+  advanceGeopolitics(world);
+  assert.equal(alliance.status, "expired");
+  assert.equal(relation.status, "friendly");
+  assert.equal(world.events.filter((event) =>
+    event.type === "trattato_scaduto" && event.effects.some((effect) => effect.treatyId === alliance.id)).length, 1);
+
+  world.day += 1;
+  advanceGeopolitics(world);
+  assert.equal(world.events.filter((event) =>
+    event.type === "trattato_scaduto" && event.effects.some((effect) => effect.treatyId === alliance.id)).length, 1);
+  assertGeopoliticsInvariants(world);
+  assertWorldInvariants(world);
+});
