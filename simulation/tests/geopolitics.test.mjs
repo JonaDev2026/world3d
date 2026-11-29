@@ -190,3 +190,102 @@ test("i trattati scadono nel giorno esatto anche fuori dal rinnovo annuale", () 
   assertGeopoliticsInvariants(world);
   assertWorldInvariants(world);
 });
+
+test("commercio e cooperazione diffondono lentamente tratti e credenze tra comunità", () => {
+  const world = makeTwoSettlements("cultural-diffusion", 20, 20);
+  const first = world.settlements[0], second = world.settlements[1];
+  const firstResidents = world.people.filter((person) => person.settlementId === first.id);
+  const secondResidents = world.people.filter((person) => person.settlementId === second.id);
+  for (const person of firstResidents) {
+    Object.assign(person.culture, {
+      cooperation: 0.1, curiosity: 0.12, spirituality: 0.14, tradition: 0.16,
+      beliefVector: [0.1, 0.12, 0.14]
+    });
+  }
+  for (const person of secondResidents) {
+    Object.assign(person.culture, {
+      cooperation: 0.9, curiosity: 0.88, spirituality: 0.86, tradition: 0.84,
+      beliefVector: [0.9, 0.88, 0.86]
+    });
+  }
+  world.tradeRoutes.push({
+    id: world.nextIds.route++, settlementIds: [first.id, second.id],
+    openedDay: world.day, lastTradeDay: world.day, distance: 13,
+    tradeCount: 1, totalValue: 1, totalGoods: 1, status: "active"
+  });
+
+  advanceGeopolitics(world);
+  const eventsBeforeExchange = world.events.length;
+  advanceToNextYear(world);
+  advanceGeopolitics(world);
+
+  const firstMean = firstResidents.reduce((sum, person) => sum + person.culture.cooperation, 0) / firstResidents.length;
+  const secondMean = secondResidents.reduce((sum, person) => sum + person.culture.cooperation, 0) / secondResidents.length;
+  const firstBelief = firstResidents.reduce((sum, person) => sum + person.culture.beliefVector[0], 0) / firstResidents.length;
+  const secondBelief = secondResidents.reduce((sum, person) => sum + person.culture.beliefVector[0], 0) / secondResidents.length;
+  const event = world.events.find((item) => item.type === "diffusione_culturale");
+
+  assert.ok(firstMean > 0.1 && secondMean < 0.9);
+  assert.ok(firstBelief > 0.1 && secondBelief < 0.9);
+  assert.ok(event);
+  assert.ok(event.personIds.length > 0);
+  assert.ok(event.effects[0].distanzaDopo < event.effects[0].distanzaPrima);
+  assert.ok(world.events.length > eventsBeforeExchange);
+  assertWorldInvariants(world);
+});
+
+test("la sola vicinanza diplomatica non altera la cultura senza scambi o trattati cooperativi", () => {
+  const world = makeTwoSettlements("cultural-no-exchange", 12, 12);
+  for (const person of world.people) {
+    const firstCommunity = person.settlementId === world.settlements[0].id;
+    Object.assign(person.culture, {
+      cooperation: firstCommunity ? 0.1 : 0.9,
+      curiosity: firstCommunity ? 0.2 : 0.8,
+      spirituality: firstCommunity ? 0.3 : 0.7,
+      tradition: firstCommunity ? 0.4 : 0.6,
+      beliefVector: firstCommunity ? [0.1, 0.2, 0.3] : [0.9, 0.8, 0.7]
+    });
+  }
+  const before = JSON.stringify(world.people.map((person) => person.culture));
+  advanceGeopolitics(world);
+  advanceToNextYear(world);
+  advanceGeopolitics(world);
+  assert.equal(JSON.stringify(world.people.map((person) => person.culture)), before);
+  assert.ok(!world.events.some((event) => event.type === "diffusione_culturale"));
+  assertWorldInvariants(world);
+});
+
+test("la diffusione culturale resta deterministica dopo un checkpoint", () => {
+  const prepare = () => {
+    const world = makeTwoSettlements("cultural-checkpoint", 16, 16);
+    for (const person of world.people) {
+      const firstCommunity = person.settlementId === world.settlements[0].id;
+      Object.assign(person.culture, {
+        cooperation: firstCommunity ? 0.08 : 0.92,
+        curiosity: firstCommunity ? 0.16 : 0.84,
+        spirituality: firstCommunity ? 0.24 : 0.76,
+        tradition: firstCommunity ? 0.32 : 0.68,
+        beliefVector: firstCommunity ? [0.1, 0.2, 0.3] : [0.9, 0.8, 0.7]
+      });
+    }
+    world.tradeRoutes.push({
+      id: world.nextIds.route++, settlementIds: [1, 2],
+      openedDay: world.day, lastTradeDay: world.day, distance: 13,
+      tradeCount: 1, totalValue: 1, totalGoods: 1, status: "active"
+    });
+    advanceGeopolitics(world);
+    advanceToNextYear(world);
+    advanceGeopolitics(world);
+    return world;
+  };
+  const whole = prepare();
+  const split = prepare();
+  assert.equal(serializeWorld(whole), serializeWorld(split));
+  const restored = deserializeWorld(serializeWorld(split));
+  advanceToNextYear(whole);
+  advanceToNextYear(restored);
+  advanceGeopolitics(whole);
+  advanceGeopolitics(restored);
+  assert.equal(serializeWorld(restored), serializeWorld(whole));
+  assertWorldInvariants(restored);
+});
