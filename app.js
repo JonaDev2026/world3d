@@ -27,7 +27,8 @@ const engineCapabilityLabels = [
   ["Migrazione familiare", "familyMigration"],
   ["Commercio tra insediamenti", "interSettlementTrade"],
   ["Migrazioni", "migration"],
-  ["Diplomazia e guerre", "diplomacyAndWar"]
+  ["Diplomazia e guerre", "diplomacyAndWar"],
+  ["Scadenza puntuale dei trattati", "diplomaticTreatyExpiry"]
 ];
 
 let database = null;
