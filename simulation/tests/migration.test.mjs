@@ -98,6 +98,6 @@ test("i salvataggi schema 5 vengono migrati e ricevono una finestra di assestame
   const legacy = JSON.parse(serializeWorld(world)); legacy.schemaVersion = 5;
   for (const settlement of legacy.settlements) delete settlement.migrationCooldownUntil;
   const restored = deserializeWorld(JSON.stringify(legacy));
-  assert.equal(restored.schemaVersion, 7); assert.equal(restored.settlements[0].migrationCooldownUntil, 465);
+  assert.equal(restored.schemaVersion, 8); assert.equal(restored.settlements[0].migrationCooldownUntil, 465);
   assert.equal(SIMULATION_CAPABILITIES.migration, "basic"); assertWorldInvariants(restored);
 });
