@@ -5,6 +5,7 @@ import {
   ensureCriminalJustice
 } from "../criminal-justice.mjs";
 import {
+  advanceDays,
   assertWorldInvariants,
   createWorld,
   deserializeWorld,
@@ -102,6 +103,38 @@ test("senza maggioranza legislativa il procedimento resta pendente e viene defin
   advanceCriminalJustice(world, settlement, residents);
   assert.equal(state.cases[0].status, "condannato");
   assert.equal(worldSummary(world).criminalCasesPending, 0);
+  assertWorldInvariants(world);
+});
+
+test("l'avanzamento annuale del motore richiama la giustizia penale", () => {
+  const world = createWorld({ seed: "criminal-engine-hook", population: 4 });
+  const settlement = world.settlements[0];
+  const residents = world.people.filter((person) => person.alive && person.settlementId === settlement.id);
+  settlement.governance.councilMemberIds = [residents[0].id];
+  for (const person of residents) {
+    person.needs.food = 100;
+    person.needs.water = 100;
+    person.skills.gathering = 0;
+    person.wealth = 10;
+  }
+  residents[0].culture.cooperation = 1;
+  residents[0].skills.leadership = 1;
+  residents[2].wealth = 0;
+  residents[2].culture.cooperation = 0;
+  residents[3].wealth = 100;
+  residents[3].culture.cooperation = 1;
+  settlement.resources.food = 0;
+  settlement.resources.water = 0;
+  ensureCriminalJustice(world, settlement).rngState = 1;
+  world.day = 366;
+
+  advanceDays(world, 1);
+
+  const state = settlement.governance.criminalJustice;
+  assert.equal(state.lastProcessedYear, 1);
+  assert.equal(state.cases.length, 1);
+  assert.equal(state.cases[0].status, "condannato");
+  assert.ok(world.events.some((event) => event.type === "sentenza_penale"));
   assertWorldInvariants(world);
 });
 
