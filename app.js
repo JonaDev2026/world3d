@@ -21,7 +21,7 @@ const engineCapabilityLabels = [
   ["Appartenenza e conversioni religiose", "religiousAffiliationChanges"],
   ["Istituzioni", "institutions"],
   ["Leggi e giustizia successoria", "lawsAndJustice"],
-  ["Giustizia penale", "criminalJustice"],
+  ["Giustizia penale patrimoniale", "criminalJustice"],
   ["Controversie civili", "civilDisputes"],
   ["Insediamenti multipli", "settlements"],
   ["Migrazione familiare", "familyMigration"],
@@ -252,6 +252,8 @@ function render(view) {
   $("stat-knowledge").textContent = `${formatNumber(summary.religions)} tradizioni religiose`;
   $("stat-events").textContent = formatNumber(summary.events);
   $("stat-justice").textContent = `${formatNumber(summary.pendingJusticeCases)} cause successorie pendenti`;
+  $("stat-criminal").textContent = formatNumber(summary.criminalCasesResolved);
+  $("stat-criminal-status").textContent = `${formatNumber(summary.criminalCasesPending)} procedimenti pendenti`;
   $("stat-trade").textContent = formatNumber(summary.tradeExchanges);
   $("stat-routes").textContent = `${formatNumber(summary.tradeRoutes)} rotte attive`;
   $("stat-diplomacy").textContent = formatNumber(summary.diplomaticRelations);
