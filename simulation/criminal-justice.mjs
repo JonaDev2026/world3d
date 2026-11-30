@@ -300,7 +300,9 @@ export function assertCriminalJusticeInvariants(world, settlement) {
   assert(Number.isInteger(state.lastProcessedYear) && state.lastProcessedYear >= -1
     && state.lastProcessedYear <= currentYear, "Ultimo anno giudiziario non valido");
   assert(Number.isInteger(state.lastIncidentYear) && state.lastIncidentYear >= -1
-    && state.lastIncidentYear <= currentYear, "Ultimo anno di reato non valido");
+    && state.lastIncidentYear <= currentYear && state.lastIncidentYear <= state.lastProcessedYear,
+    "Ultimo anno di reato non valido");
+  assert(Array.isArray(state.laws) && Array.isArray(state.cases), "Registri della giustizia penale mancanti");
 
   const personIds = new Set(world.people.map((person) => person.id));
   const lawCodes = new Set();
@@ -345,6 +347,9 @@ export function assertCriminalJusticeInvariants(world, settlement) {
         && justiceCase.resolvedDay <= world.day && justiceCase.resolution?.lawCode === "furto_e_restituzione"
         && lawCodes.has(justiceCase.resolution.lawCode)
         && Array.isArray(justiceCase.resolution.votes)
+        && justiceCase.resolution.votes.every((vote) => personIds.has(vote.personId)
+          && Number.isFinite(vote.support) && vote.support >= 0 && vote.support <= 1
+          && typeof vote.inFavor === "boolean")
         && Number.isFinite(justiceCase.resolution.restitution) && justiceCase.resolution.restitution >= 0
         && justiceCase.resolution.restitution <= justiceCase.amount,
       "Sentenza penale non valida");
