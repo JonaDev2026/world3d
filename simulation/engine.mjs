@@ -1,7 +1,8 @@
 import { isAdult, isValidGuardian, reassignGuardianships, selectGuardian } from "./kinship.mjs";
 import { advanceGeopolitics, assertGeopoliticsInvariants } from "./geopolitics.mjs";
+import { advanceCriminalJustice, assertCriminalJusticeInvariants, ensureCriminalJustice, pendingCriminalJusticeParticipants } from "./criminal-justice.mjs";
 
-const SCHEMA_VERSION = 7;
+const SCHEMA_VERSION = 8;
 const MAX_SETTLEMENTS = 16;
 const DAYS_PER_COMMON_YEAR = 365.2425;
 const MONTH_LENGTHS_COMMON = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -177,6 +178,7 @@ function createSettlement(world, population) {
     statistics: { births: 0, deaths: 0, production: 0, consumed: 0, tradeImported: 0, tradeExported: 0, tradeIncome: 0, tradeSpending: 0 }
   };
   world.settlements.push(settlement);
+  ensureCriminalJustice(world, settlement);
   return settlement;
 }
 
@@ -891,6 +893,7 @@ function selectMigrationCohort(world, settlement, residents) {
     protectedPeople.add(justiceCase.deceasedPersonId);
     for (const id of justiceCase.heirIds) protectedPeople.add(id);
   }
+  for (const id of pendingCriminalJusticeParticipants(settlement)) protectedPeople.add(id);
   const cohort = [];
   for (const component of familyComponents(world, settlement.id)) {
     if (component.length > maximum || component.some((person) => protectedPeople.has(person.id))) continue;
@@ -1145,6 +1148,7 @@ function advanceSettlement(world, settlement) {
   updateGovernance(settlement, currentResidents);
   if (date.dayOfYear === 0 && date.year > 0) {
     reviewLegislation(world, settlement, currentResidents);
+    advanceCriminalJustice(world, settlement, currentResidents);
     updateCulture(world, settlement, currentResidents);
     maybeFoundSettlement(world, settlement, currentResidents);
   }
@@ -1264,6 +1268,10 @@ function migrateWorld(world) {
     world.nextIds.route = Math.max(world.nextIds.route ?? 1, maximumRouteId + 1);
     world.schemaVersion = 7;
   }
+  if (world.schemaVersion === 7) {
+    for (const settlement of world.settlements ?? []) ensureCriminalJustice(world, settlement);
+    world.schemaVersion = 8;
+  }
   return world;
 }
 
@@ -1290,6 +1298,10 @@ export function worldSummary(world) {
       sum + settlement.governance.justiceCases.filter((item) => item.status === "in_attesa_di_norma").length, 0),
     resolvedJusticeCases: world.settlements.reduce((sum, settlement) =>
       sum + settlement.governance.justiceCases.filter((item) => item.status === "risolta").length, 0),
+    criminalCasesPending: world.settlements.reduce((sum, settlement) =>
+      sum + settlement.governance.criminalJustice.cases.filter((item) => item.status === "in_attesa_di_legge").length, 0),
+    criminalCasesResolved: world.settlements.reduce((sum, settlement) =>
+      sum + settlement.governance.criminalJustice.cases.filter((item) => item.status !== "in_attesa_di_legge").length, 0),
     migrations: world.events.filter((event) => event.type === "migrazione").length,
     tradeRoutes: world.tradeRoutes.filter((route) => route.status === "active").length,
     dormantTradeRoutes: world.tradeRoutes.filter((route) => route.status === "dormant").length,
@@ -1374,6 +1386,7 @@ export function assertWorldInvariants(world) {
       `Scadenza migrazione non valida nell'insediamento ${settlement.id}`);
     assert(Array.isArray(settlement.governance.laws) && Array.isArray(settlement.governance.justiceCases),
       `Registro normativo o giudiziario mancante nell'insediamento ${settlement.id}`);
+    assertCriminalJusticeInvariants(world, settlement);
     const lawCodes = settlement.governance.laws.map((law) => law.code);
     assert(new Set(lawCodes).size === lawCodes.length, `Norme duplicate nell'insediamento ${settlement.id}`);
     for (const law of settlement.governance.laws) {
@@ -1498,7 +1511,7 @@ export const SIMULATION_CAPABILITIES = Object.freeze({
   institutions: "partial",
   lawsAndJustice: "basic",
   inheritanceAndSuccession: "basic",
-  criminalJustice: "not_implemented",
+  criminalJustice: "basic",
   civilDisputes: "not_implemented",
   emergentCultureAndReligion: "basic",
   religiousAffiliationChanges: true,
