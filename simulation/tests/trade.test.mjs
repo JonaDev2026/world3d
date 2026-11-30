@@ -57,13 +57,13 @@ test("non viene aperta una rotta oltre il raggio commerciale o senza deficit", (
   assertWorldInvariants(distant); assertWorldInvariants(balanced);
 });
 
-test("uno snapshot schema 6 viene migrato con contabilità commerciale vuota", () => {
+test("uno snapshot schema 6 viene migrato allo schema 8 con contabilità commerciale vuota", () => {
   const world = createWorld({ seed: "trade-migration", population: 12 });
   const legacy = JSON.parse(serializeWorld(world));
   legacy.schemaVersion = 6; delete legacy.tradeRoutes; delete legacy.nextIds.route;
   for (const settlement of legacy.settlements) for (const key of ["tradeImported", "tradeExported", "tradeIncome", "tradeSpending"]) delete settlement.statistics[key];
   const restored = deserializeWorld(JSON.stringify(legacy));
-  assert.equal(restored.schemaVersion, 7); assert.deepEqual(restored.tradeRoutes, []);
+  assert.equal(restored.schemaVersion, 8); assert.deepEqual(restored.tradeRoutes, []);
   assert.equal(restored.nextIds.route, 1); assert.equal(restored.settlements[0].statistics.tradeImported, 0);
   assertWorldInvariants(restored);
 });
