@@ -140,3 +140,30 @@ test("le invarianti rifiutano un contratto con una parte inesistente", () => {
   settlement.governance.civilJustice.contracts[0].borrowerId = 999;
   assert.throws(() => assertCivilJusticeInvariants(world, settlement), /Contratto civile duplicato o non valido/);
 });
+
+
+test("la memoria di una ristrutturazione resta valida dopo la successiva estinzione del contratto", () => {
+  const { world, settlement, borrower } = makeWorld("civil-repeat-default");
+  advanceCivilJustice(world, settlement, world.people);
+  const state = settlement.governance.civilJustice;
+  const contract = state.contracts[0];
+  borrower.wealth = 1.1;
+  borrower.needs.food = 92;
+  world.day = contract.dueDay;
+  advanceCivilJustice(world, settlement, world.people);
+  world.day = 1461;
+  advanceCivilJustice(world, settlement, world.people);
+  assert.equal(state.disputes[0].status, "ristrutturata");
+
+  borrower.wealth = 0.1;
+  borrower.needs.food = 10;
+  world.day = 1827;
+  advanceCivilJustice(world, settlement, world.people);
+  assert.equal(state.disputes[1].status, "pendente");
+  world.day = 2192;
+  advanceCivilJustice(world, settlement, world.people);
+  assert.equal(state.disputes[1].status, "decisa");
+  assert.equal(contract.status, "defaulted");
+  assert.equal(state.disputes[0].status, "ristrutturata");
+  assertCivilJusticeInvariants(world, settlement);
+});
