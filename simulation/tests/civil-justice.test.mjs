@@ -40,6 +40,7 @@ test("il consiglio approva la norma civile e registra un prestito con trasferime
   const contract = state.contracts[0];
   assert.equal(contract.lenderId, lender.id);
   assert.equal(contract.borrowerId, borrower.id);
+  assert.ok(contract.consent.lender >= 0.55 && contract.consent.borrower >= 0.55);
   assert.ok(lender.wealth < 20 && borrower.wealth > 0.1);
   assert.ok(Math.abs((lender.wealth + borrower.wealth) - totalBefore) < 1e-9);
   assert.ok(world.events.some((event) => event.type === "legge_civile_approvata"));
