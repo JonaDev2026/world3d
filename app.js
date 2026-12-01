@@ -254,6 +254,8 @@ function render(view) {
   $("stat-justice").textContent = `${formatNumber(summary.pendingJusticeCases)} cause successorie pendenti`;
   $("stat-criminal").textContent = formatNumber(summary.criminalCasesResolved);
   $("stat-criminal-status").textContent = `${formatNumber(summary.criminalCasesPending)} procedimenti pendenti`;
+  $("stat-civil").textContent = formatNumber(summary.civilDisputesResolved);
+  $("stat-civil-status").textContent = `${formatNumber(summary.civilDisputesPending)} controversie pendenti · ${formatNumber(summary.civilContractsActive)} contratti attivi`;
   $("stat-trade").textContent = formatNumber(summary.tradeExchanges);
   $("stat-routes").textContent = `${formatNumber(summary.tradeRoutes)} rotte attive`;
   $("stat-diplomacy").textContent = formatNumber(summary.diplomaticRelations);
