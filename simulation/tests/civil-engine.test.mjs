@@ -22,7 +22,11 @@ function prepareWorld(seed) {
   }
   const ordered = [...world.people].sort((a, b) => a.wealth - b.wealth || a.id - b.id);
   ordered[0].wealth = 0;
+  ordered[0].culture.cooperation = 1;
+  ordered[0].culture.curiosity = 1;
   ordered.at(-1).wealth = 50;
+  ordered.at(-1).culture.cooperation = 1;
+  ordered.at(-1).skills.leadership = 1;
   return world;
 }
 
