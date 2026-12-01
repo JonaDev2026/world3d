@@ -1,8 +1,9 @@
 import { isAdult, isValidGuardian, reassignGuardianships, selectGuardian } from "./kinship.mjs";
 import { advanceGeopolitics, assertGeopoliticsInvariants } from "./geopolitics.mjs";
 import { advanceCriminalJustice, assertCriminalJusticeInvariants, ensureCriminalJustice, pendingCriminalJusticeParticipants } from "./criminal-justice.mjs";
+import { advanceCivilJustice, assertCivilJusticeInvariants, ensureCivilJustice, pendingCivilJusticeParticipants } from "./civil-justice.mjs";
 
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 const MAX_SETTLEMENTS = 16;
 const DAYS_PER_COMMON_YEAR = 365.2425;
 const MONTH_LENGTHS_COMMON = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -179,6 +180,7 @@ function createSettlement(world, population) {
   };
   world.settlements.push(settlement);
   ensureCriminalJustice(world, settlement);
+  ensureCivilJustice(world, settlement);
   return settlement;
 }
 
@@ -894,6 +896,7 @@ function selectMigrationCohort(world, settlement, residents) {
     for (const id of justiceCase.heirIds) protectedPeople.add(id);
   }
   for (const id of pendingCriminalJusticeParticipants(settlement)) protectedPeople.add(id);
+  for (const id of pendingCivilJusticeParticipants(settlement)) protectedPeople.add(id);
   const cohort = [];
   for (const component of familyComponents(world, settlement.id)) {
     if (component.length > maximum || component.some((person) => protectedPeople.has(person.id))) continue;
@@ -1149,6 +1152,7 @@ function advanceSettlement(world, settlement) {
   if (date.dayOfYear === 0 && date.year > 0) {
     reviewLegislation(world, settlement, currentResidents);
     advanceCriminalJustice(world, settlement, currentResidents);
+    advanceCivilJustice(world, settlement, currentResidents);
     updateCulture(world, settlement, currentResidents);
     maybeFoundSettlement(world, settlement, currentResidents);
   }
@@ -1272,6 +1276,10 @@ function migrateWorld(world) {
     for (const settlement of world.settlements ?? []) ensureCriminalJustice(world, settlement);
     world.schemaVersion = 8;
   }
+  if (world.schemaVersion === 8) {
+    for (const settlement of world.settlements ?? []) ensureCivilJustice(world, settlement);
+    world.schemaVersion = 9;
+  }
   return world;
 }
 
@@ -1302,6 +1310,12 @@ export function worldSummary(world) {
       sum + settlement.governance.criminalJustice.cases.filter((item) => item.status === "in_attesa_di_legge").length, 0),
     criminalCasesResolved: world.settlements.reduce((sum, settlement) =>
       sum + settlement.governance.criminalJustice.cases.filter((item) => item.status !== "in_attesa_di_legge").length, 0),
+    civilContractsActive: world.settlements.reduce((sum, settlement) =>
+      sum + settlement.governance.civilJustice.contracts.filter((item) => item.status === "active" || item.status === "in_disputa").length, 0),
+    civilDisputesPending: world.settlements.reduce((sum, settlement) =>
+      sum + settlement.governance.civilJustice.disputes.filter((item) => item.status === "pendente").length, 0),
+    civilDisputesResolved: world.settlements.reduce((sum, settlement) =>
+      sum + settlement.governance.civilJustice.disputes.filter((item) => item.status !== "pendente").length, 0),
     migrations: world.events.filter((event) => event.type === "migrazione").length,
     tradeRoutes: world.tradeRoutes.filter((route) => route.status === "active").length,
     dormantTradeRoutes: world.tradeRoutes.filter((route) => route.status === "dormant").length,
@@ -1387,6 +1401,7 @@ export function assertWorldInvariants(world) {
     assert(Array.isArray(settlement.governance.laws) && Array.isArray(settlement.governance.justiceCases),
       `Registro normativo o giudiziario mancante nell'insediamento ${settlement.id}`);
     assertCriminalJusticeInvariants(world, settlement);
+    assertCivilJusticeInvariants(world, settlement);
     const lawCodes = settlement.governance.laws.map((law) => law.code);
     assert(new Set(lawCodes).size === lawCodes.length, `Norme duplicate nell'insediamento ${settlement.id}`);
     for (const law of settlement.governance.laws) {
@@ -1512,7 +1527,7 @@ export const SIMULATION_CAPABILITIES = Object.freeze({
   lawsAndJustice: "basic",
   inheritanceAndSuccession: "basic",
   criminalJustice: "basic",
-  civilDisputes: "not_implemented",
+  civilDisputes: "basic",
   emergentCultureAndReligion: "basic",
   religiousAffiliationChanges: true,
   settlements: "multiple_settlements_basic",
