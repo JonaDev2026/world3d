@@ -139,9 +139,22 @@ function createLoan(world, settlement, residents, state) {
   let pair = null;
   for (const lender of lenders) {
     if (lender.wealth < 3.5) break;
-    const borrower = borrowers.find((candidate) => candidate.id !== lender.id
-      && lender.wealth - candidate.wealth >= 0.75);
-    if (borrower) { pair = { lender, borrower }; break; }
+    const lenderConsent = clamp(lender.culture.cooperation * 0.7 + lender.skills.leadership * 0.3, 0, 1);
+    if (lenderConsent < 0.55) continue;
+    const borrower = borrowers.find((candidate) => {
+      if (candidate.id === lender.id || lender.wealth - candidate.wealth < 0.75) return false;
+      const borrowerConsent = clamp(candidate.culture.cooperation * 0.4
+        + (candidate.culture.curiosity ?? 0.5) * 0.2
+        + (1 - candidate.wealth / Math.max(1, lender.wealth)) * 0.4, 0, 1);
+      return borrowerConsent >= 0.55;
+    });
+    if (borrower) {
+      const borrowerConsent = clamp(borrower.culture.cooperation * 0.4
+        + (borrower.culture.curiosity ?? 0.5) * 0.2
+        + (1 - borrower.wealth / Math.max(1, lender.wealth)) * 0.4, 0, 1);
+      pair = { lender, borrower, lenderConsent, borrowerConsent };
+      break;
+    }
   }
   if (!pair) return null;
   const principal = Math.min(1.5, pair.lender.wealth * 0.2);
@@ -155,6 +168,7 @@ function createLoan(world, settlement, residents, state) {
     createdDay: world.day,
     lenderId: pair.lender.id,
     borrowerId: pair.borrower.id,
+    consent: { lender: pair.lenderConsent, borrower: pair.borrowerConsent },
     principal,
     outstanding: principal,
     interestRate,
@@ -167,7 +181,8 @@ function createLoan(world, settlement, residents, state) {
   state.contracts.push(contract);
   recordEvent(world, "contratto_prestito",
     "Due abitanti hanno registrato un prestito personale con scadenza e interesse concordati",
-    [{ kind: "accordo_volontario", creditore: pair.lender.id, debitore: pair.borrower.id },
+    [{ kind: "accordo_volontario", creditore: pair.lender.id, debitore: pair.borrower.id,
+      consensoCreditore: pair.lenderConsent, consensoDebitore: pair.borrowerConsent },
       { kind: "trasferimento_patrimoniale", importo: principal }],
     [{ kind: "contratto_attivo", contractId: contract.id, scadenza: contract.dueDay,
       interesse: interestRate, capitale: principal }],
@@ -378,7 +393,10 @@ export function assertCivilJusticeInvariants(world, settlement) {
     maximumContractId = Math.max(maximumContractId, contract.id);
     assert(Number.isSafeInteger(contract.id) && contract.id > 0 && !contractsById.has(contract.id)
       && contract.kind === "prestito_personale" && peopleById.has(contract.lenderId)
-      && peopleById.has(contract.borrowerId) && contract.lenderId !== contract.borrowerId,
+      && peopleById.has(contract.borrowerId) && contract.lenderId !== contract.borrowerId
+      && contract.consent && Number.isFinite(contract.consent.lender) && contract.consent.lender >= 0.55
+      && contract.consent.lender <= 1 && Number.isFinite(contract.consent.borrower)
+      && contract.consent.borrower >= 0.55 && contract.consent.borrower <= 1,
     "Contratto civile duplicato o non valido");
     assert(Number.isSafeInteger(contract.createdDay) && contract.createdDay >= 0 && contract.createdDay <= world.day
       && Number.isFinite(contract.principal) && contract.principal > 0
