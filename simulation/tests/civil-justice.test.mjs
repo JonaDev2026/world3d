@@ -167,3 +167,21 @@ test("la memoria di una ristrutturazione resta valida dopo la successiva estinzi
   assert.equal(state.disputes[0].status, "ristrutturata");
   assertCivilJusticeInvariants(world, settlement);
 });
+
+
+test("la giustizia civile mantiene invarianti e idempotenza durante decenni di contratti", () => {
+  const { world, settlement, borrower } = makeWorld("civil-long-run");
+  const startOfYear = (year) => 365 * year + Math.floor((year + 3) / 4)
+    - Math.floor((year + 99) / 100) + Math.floor((year + 399) / 400);
+  for (let year = 1; year <= 30; year += 1) {
+    world.day = startOfYear(year);
+    for (const person of world.people) person.wealth += 0.45;
+    borrower.needs.food = year % 3 === 0 ? 90 : 10;
+    advanceCivilJustice(world, settlement, world.people);
+    const snapshot = JSON.stringify(settlement.governance.civilJustice);
+    advanceCivilJustice(world, settlement, world.people);
+    assert.equal(JSON.stringify(settlement.governance.civilJustice), snapshot);
+    assertCivilJusticeInvariants(world, settlement);
+  }
+  assert.ok(settlement.governance.civilJustice.contracts.length > 0);
+});
