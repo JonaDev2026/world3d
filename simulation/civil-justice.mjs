@@ -424,7 +424,11 @@ export function assertCivilJusticeInvariants(world, settlement) {
         && Number.isFinite(dispute.resolution.payment) && dispute.resolution.payment >= 0
         && Number.isFinite(dispute.resolution.writtenOff) && dispute.resolution.writtenOff >= 0,
       "Esito della controversia civile non valido");
-      if (dispute.status === "ristrutturata") assert(contract.status === "active", "Contratto ristrutturato non attivo");
+      if (dispute.status === "ristrutturata") {
+        assert(["active", "in_disputa", "settled", "defaulted"].includes(contract.status)
+          && dispute.resolution.outcome === "ristrutturazione_per_difficolta",
+        "Storico della ristrutturazione contrattuale non valido");
+      }
       if (["decisa", "respinta", "estinta"].includes(dispute.status)) {
         assert(contract.status === "settled" || contract.status === "defaulted", "Contratto definito ancora aperto");
       }
