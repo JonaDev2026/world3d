@@ -24,6 +24,7 @@ function send(message) {
 
 function buildView() {
   const living = world.people.filter((person) => person.alive);
+  const peopleById = new Map(world.people.map((person) => [person.id, person]));
   const populationBySettlement = new Map();
   for (const person of living) {
     const entry = populationBySettlement.get(person.settlementId) ?? { population: 0, adults: 0, minors: 0, infected: 0 };
@@ -56,6 +57,15 @@ function buildView() {
       knowledge: settlement.knowledge,
       technologies: [...settlement.technologies],
       activeOutbreaks: [...settlement.health.activeOutbreaks],
+      politics: {
+        electionCount: settlement.governance.politics.electionCount,
+        lastElectionDay: settlement.governance.politics.lastElectionDay,
+        nextElectionDay: settlement.governance.politics.nextElectionDay,
+        nextElectionDate: calendarDate(settlement.governance.politics.nextElectionDay),
+        lastTurnout: settlement.governance.politics.records.at(-1)?.turnout ?? null,
+        councilMemberNames: settlement.governance.councilMemberIds
+          .map((id) => peopleById.get(id)?.name).filter(Boolean)
+      },
       tradeImported: settlement.statistics.tradeImported,
       tradeExported: settlement.statistics.tradeExported
     })),

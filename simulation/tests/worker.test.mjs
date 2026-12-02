@@ -53,6 +53,8 @@ test("il Worker avanza a blocchi, crea checkpoint e recupera giorni offline in m
   const ready = await dispatch("ready", { type: "init", seed, population: 24 });
   assert.equal(ready.view.summary.day, 0);
   assert.equal(ready.view.capabilities.diplomacyAndWar, "basic");
+  assert.equal(ready.view.capabilities.councilElections, true);
+  assert.ok(ready.view.settlements[0].politics.nextElectionDay > ready.view.summary.day);
   assert.equal(ready.view.diplomacy.summary.relations, 0);
 
   const advanced = await dispatch("advanced", { type: "advance", days: 65, requestId: 1 });

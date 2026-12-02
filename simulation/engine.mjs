@@ -1,9 +1,10 @@
 import { isAdult, isValidGuardian, reassignGuardianships, selectGuardian } from "./kinship.mjs";
+import { ensurePolitics, advancePolitics, assertPoliticsInvariants } from "./politics.mjs";
 import { advanceGeopolitics, assertGeopoliticsInvariants } from "./geopolitics.mjs";
 import { advanceCriminalJustice, assertCriminalJusticeInvariants, ensureCriminalJustice, pendingCriminalJusticeParticipants } from "./criminal-justice.mjs";
 import { advanceCivilJustice, assertCivilJusticeInvariants, ensureCivilJustice, pendingCivilJusticeParticipants } from "./civil-justice.mjs";
 
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 const MAX_SETTLEMENTS = 16;
 const DAYS_PER_COMMON_YEAR = 365.2425;
 const MONTH_LENGTHS_COMMON = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -181,6 +182,7 @@ function createSettlement(world, population) {
   world.settlements.push(settlement);
   ensureCriminalJustice(world, settlement);
   ensureCivilJustice(world, settlement);
+  ensurePolitics(world, settlement);
   return settlement;
 }
 
@@ -241,7 +243,7 @@ export function createWorld({ seed = "world3d", population = 48 } = {}) {
     world.people.push(createPerson(world, settlement.id, ageYears * 365 + randomInt(world, 0, 364), sex));
   }
   chooseInitialPartners(world, world.people);
-  const leaders = [...world.people]
+  const leaders = [...world.people.filter(isAdult)]
     .sort((a, b) => b.skills.leadership - a.skills.leadership || a.id - b.id)
     .slice(0, Math.min(3, Math.ceil(population / 20)));
   settlement.governance.councilMemberIds = leaders.map((person) => person.id);
@@ -651,13 +653,16 @@ function reviewLegislation(world, settlement, residents) {
 
 function updateGovernance(settlement, residents) {
   const activeCouncil = settlement.governance.councilMemberIds
-    .map((id) => residents.find((person) => person.id === id && person.alive))
+    .map((id) => residents.find((person) => person.id === id && person.alive && isAdult(person)))
     .filter(Boolean);
   settlement.governance.councilMemberIds = activeCouncil.map((person) => person.id);
-  if (activeCouncil.length === 0 && residents.length > 0) {
-    const leader = [...residents].sort((a, b) => b.skills.leadership - a.skills.leadership || a.id - b.id)[0];
-    settlement.governance.councilMemberIds = [leader.id];
-    settlement.governance.legitimacy = clamp(settlement.governance.legitimacy - 0.08, 0, 1);
+  if (activeCouncil.length === 0) {
+    const adults = residents.filter((person) => person.alive && isAdult(person));
+    if (adults.length > 0) {
+      const leader = [...adults].sort((a, b) => b.skills.leadership - a.skills.leadership || a.id - b.id)[0];
+      settlement.governance.councilMemberIds = [leader.id];
+      settlement.governance.legitimacy = clamp(settlement.governance.legitimacy - 0.08, 0, 1);
+    }
   }
   const averageFoodNeed = residents.length === 0 ? 100 : residents.reduce((sum, person) => sum + person.needs.food, 0) / residents.length;
   const averageHealth = residents.length === 0 ? 0 : residents.reduce((sum, person) => sum + person.health, 0) / residents.length;
@@ -967,6 +972,15 @@ function maybeFoundSettlement(world, settlement, residents) {
   destination.governance.publicOrder = settlement.governance.publicOrder;
   for (const person of cohort) person.settlementId = destination.id;
 
+  const remainingAdults = residents.filter((person) => person.alive
+    && person.settlementId === settlement.id && isAdult(person));
+  settlement.governance.councilMemberIds = settlement.governance.councilMemberIds
+    .filter((id) => remainingAdults.some((person) => person.id === id));
+  if (settlement.governance.councilMemberIds.length === 0 && remainingAdults.length > 0) {
+    const leader = [...remainingAdults].sort((a, b) => b.skills.leadership - a.skills.leadership || a.id - b.id)[0];
+    settlement.governance.councilMemberIds = [leader.id];
+  }
+
   const migratingReligions = [...new Set(cohort.map((person) => person.religionId).filter((id) => id !== null))];
   for (const religionId of migratingReligions) {
     const sourceReligion = world.religions.find((religion) => religion.id === religionId);
@@ -1132,7 +1146,11 @@ function advanceTrade(world) {
 
 function advanceSettlement(world, settlement) {
   const residents = livingInSettlement(world, settlement.id);
-  if (residents.length === 0) return;
+  if (residents.length === 0) {
+    settlement.governance.councilMemberIds = [];
+    advancePolitics(world, settlement, residents);
+    return;
+  }
   const date = calendarDate(world.day);
   const season = seasonFactor(date.dayOfYear);
   const population = residents.length;
@@ -1149,6 +1167,7 @@ function advanceSettlement(world, settlement) {
   transmitCulture(world, currentResidents);
   developTechnology(world, settlement);
   updateGovernance(settlement, currentResidents);
+  advancePolitics(world, settlement, currentResidents);
   if (date.dayOfYear === 0 && date.year > 0) {
     reviewLegislation(world, settlement, currentResidents);
     advanceCriminalJustice(world, settlement, currentResidents);
@@ -1280,6 +1299,10 @@ function migrateWorld(world) {
     for (const settlement of world.settlements ?? []) ensureCivilJustice(world, settlement);
     world.schemaVersion = 9;
   }
+  if (world.schemaVersion === 9) {
+    for (const settlement of world.settlements ?? []) ensurePolitics(world, settlement);
+    world.schemaVersion = 10;
+  }
   return world;
 }
 
@@ -1319,7 +1342,8 @@ export function worldSummary(world) {
     migrations: world.events.filter((event) => event.type === "migrazione").length,
     tradeRoutes: world.tradeRoutes.filter((route) => route.status === "active").length,
     dormantTradeRoutes: world.tradeRoutes.filter((route) => route.status === "dormant").length,
-    tradeExchanges: world.events.filter((event) => event.type === "scambio_commerciale").length
+    tradeExchanges: world.events.filter((event) => event.type === "scambio_commerciale").length,
+    elections: world.settlements.reduce((sum, settlement) => sum + settlement.governance.politics.electionCount, 0)
   };
 }
 
@@ -1402,6 +1426,7 @@ export function assertWorldInvariants(world) {
       `Registro normativo o giudiziario mancante nell'insediamento ${settlement.id}`);
     assertCriminalJusticeInvariants(world, settlement);
     assertCivilJusticeInvariants(world, settlement);
+    assertPoliticsInvariants(world, settlement);
     const lawCodes = settlement.governance.laws.map((law) => law.code);
     assert(new Set(lawCodes).size === lawCodes.length, `Norme duplicate nell'insediamento ${settlement.id}`);
     for (const law of settlement.governance.laws) {
@@ -1524,6 +1549,8 @@ export const SIMULATION_CAPABILITIES = Object.freeze({
   structuredHistoricalEvents: true,
   jsonSnapshot: true,
   institutions: "partial",
+  politicalRepresentation: "basic",
+  councilElections: true,
   lawsAndJustice: "basic",
   inheritanceAndSuccession: "basic",
   criminalJustice: "basic",

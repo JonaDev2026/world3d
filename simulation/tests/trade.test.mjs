@@ -63,7 +63,7 @@ test("uno snapshot schema 6 viene migrato allo schema 8 con contabilità commerc
   legacy.schemaVersion = 6; delete legacy.tradeRoutes; delete legacy.nextIds.route;
   for (const settlement of legacy.settlements) for (const key of ["tradeImported", "tradeExported", "tradeIncome", "tradeSpending"]) delete settlement.statistics[key];
   const restored = deserializeWorld(JSON.stringify(legacy));
-  assert.equal(restored.schemaVersion, 8); assert.deepEqual(restored.tradeRoutes, []);
+  assert.equal(restored.schemaVersion, 10); assert.deepEqual(restored.tradeRoutes, []);
   assert.equal(restored.nextIds.route, 1); assert.equal(restored.settlements[0].statistics.tradeImported, 0);
   assertWorldInvariants(restored);
 });

@@ -158,7 +158,7 @@ test("uno snapshot dello schema 7 viene migrato allo schema 8", () => {
   legacy.schemaVersion = 7;
   for (const settlement of legacy.settlements) delete settlement.governance.criminalJustice;
   const restored = deserializeWorld(JSON.stringify(legacy));
-  assert.equal(restored.schemaVersion, 8);
+  assert.equal(restored.schemaVersion, 10);
   assert.equal(restored.settlements[0].governance.criminalJustice.nextCaseId, 1);
   assertWorldInvariants(restored);
 });

@@ -20,6 +20,7 @@ const engineCapabilityLabels = [
   ["Cultura e religioni emergenti", "emergentCultureAndReligion"],
   ["Appartenenza e conversioni religiose", "religiousAffiliationChanges"],
   ["Istituzioni", "institutions"],
+  ["Elezioni del consiglio comunitario", "councilElections"],
   ["Leggi e giustizia successoria", "lawsAndJustice"],
   ["Giustizia penale patrimoniale", "criminalJustice"],
   ["Controversie civili", "civilDisputes"],
@@ -166,6 +167,13 @@ function renderSettlements(view) {
     `).join("");
     const details = `${formatNumber(settlement.population.population)} abitanti · ${formatNumber(settlement.population.adults)} adulti · ${formatNumber(settlement.population.minors)} minori`;
     const technologies = settlement.technologies.length ? settlement.technologies.map(escapeHtml).join(", ") : "nessuna tecnologia sbloccata";
+    const council = settlement.politics?.councilMemberNames?.length
+      ? settlement.politics.councilMemberNames.map(escapeHtml).join(", ") : "nessun consigliere eletto";
+    const electionInfo = settlement.politics
+      ? '<p class="settlement-meta">Consiglio: ' + council + ' · elezioni: ' + formatNumber(settlement.politics.electionCount)
+        + ' · prossimo voto: ' + formatDate(settlement.politics.nextElectionDate)
+        + (settlement.politics.lastTurnout === null ? "" : ' · affluenza precedente ' + formatNumber(settlement.politics.lastTurnout * 100) + '%')
+        + '</p>' : "";
     const controller = settlement.controlledBySettlementId === null ? null
       : view.settlements.find((candidate) => candidate.id === settlement.controlledBySettlementId);
     const sovereignty = controller
@@ -174,6 +182,7 @@ function renderSettlements(view) {
       <div class="settlement-title"><span>${escapeHtml(settlement.name)}</span><span>${formatNumber(settlement.population.infected)} infetti</span></div>
       <p class="settlement-meta">${details} · Campi ${formatNumber(settlement.fields)} · Conoscenza ${formatNumber(settlement.knowledge)}</p>
       ${sovereignty}
+      ${electionInfo}
       <div class="resource-grid">${resources}</div>
       <p class="settlement-meta" style="margin:10px 0 0">Tecnologie: ${technologies}</p>
     </article>`;

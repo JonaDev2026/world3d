@@ -128,7 +128,7 @@ test("uno snapshot dello schema 4 viene migrato allo schema 8", () => {
   delete legacy.nextIds.case;
 
   const restored = deserializeWorld(JSON.stringify(legacy));
-  assert.equal(restored.schemaVersion, 8);
+  assert.equal(restored.schemaVersion, 10);
   assert.equal(restored.nextIds.case, 1);
   assert.deepEqual(restored.settlements[0].governance.justiceCases, []);
   assertWorldInvariants(restored);

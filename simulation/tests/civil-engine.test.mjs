@@ -32,7 +32,7 @@ function prepareWorld(seed) {
 
 test("la creazione del mondo inizializza il registro civile e le invarianti lo verificano", () => {
   const world = createWorld({ seed: "civil-engine-init", population: 12 });
-  assert.equal(world.schemaVersion, 9);
+  assert.equal(world.schemaVersion, 10);
   assert.equal(world.settlements[0].governance.civilJustice.schemaVersion, 1);
   assert.equal(worldSummary(world).civilDisputesPending, 0);
   assertWorldInvariants(world);
@@ -68,7 +68,7 @@ test("i checkpoint schema 8 vengono migrati aggiungendo i registri civili vuoti"
   legacy.schemaVersion = 8;
   for (const settlement of legacy.settlements) delete settlement.governance.civilJustice;
   const restored = deserializeWorld(JSON.stringify(legacy));
-  assert.equal(restored.schemaVersion, 9);
+  assert.equal(restored.schemaVersion, 10);
   assert.deepEqual(restored.settlements[0].governance.civilJustice.contracts, []);
   assert.deepEqual(restored.settlements[0].governance.civilJustice.disputes, []);
   assertWorldInvariants(restored);
