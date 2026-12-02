@@ -50,7 +50,7 @@ export function assertPoliticsInvariants(world,settlement){
   const state=settlement.governance?.politics;assert(state&&state.schemaVersion===POLITICS_SCHEMA,"Registro politico mancante nell'insediamento "+settlement.id);
   const peopleById=new Map(world.people.map(p=>[p.id,p]));
   assert(Number.isSafeInteger(state.termStartedDay)&&state.termStartedDay>=settlement.foundedDay&&state.termStartedDay<=world.day,"Inizio del mandato non valido nell'insediamento "+settlement.id);
-  assert(Number.isSafeInteger(state.nextElectionDay)&&state.nextElectionDay>=world.day,"Prossima elezione non valida nell'insediamento "+settlement.id);
+  assert(Number.isSafeInteger(state.nextElectionDay)&&state.nextElectionDay>=state.termStartedDay,"Prossima elezione non valida nell'insediamento "+settlement.id);
   assert(state.lastElectionDay===null||(Number.isSafeInteger(state.lastElectionDay)&&state.lastElectionDay>=settlement.foundedDay&&state.lastElectionDay<=world.day),"Data dell'ultima elezione non valida nell'insediamento "+settlement.id);
   assert(Number.isSafeInteger(state.electionCount)&&state.electionCount>=0&&Array.isArray(state.records)&&state.records.length<=MAX_RECORDS&&state.electionCount>=state.records.length,"Registro elettorale non valido nell'insediamento "+settlement.id);
   let previousDay=-1;

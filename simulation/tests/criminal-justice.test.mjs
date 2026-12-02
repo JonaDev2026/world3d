@@ -16,7 +16,8 @@ import {
 function configureCouncil(world, cooperation, leadership) {
   const settlement = world.settlements[0];
   const residents = world.people.filter((person) => person.alive && person.settlementId === settlement.id);
-  settlement.governance.councilMemberIds = residents.slice(2, 5).map((person) => person.id);
+  const eligibleResidents = residents.filter((person) => person.ageDays >= 18 * 365.2425);
+  settlement.governance.councilMemberIds = eligibleResidents.slice(0, 3).map((person) => person.id);
   for (const id of settlement.governance.councilMemberIds) {
     const member = residents.find((person) => person.id === id);
     member.culture.cooperation = cooperation;
@@ -110,15 +111,17 @@ test("l'avanzamento annuale del motore richiama la giustizia penale", () => {
   const world = createWorld({ seed: "criminal-engine-hook", population: 4 });
   const settlement = world.settlements[0];
   const residents = world.people.filter((person) => person.alive && person.settlementId === settlement.id);
-  settlement.governance.councilMemberIds = [residents[0].id];
+  const leader = residents.find((person) => person.ageDays >= 18 * 365.2425);
+  assert.ok(leader, "il test richiede almeno un consigliere adulto");
+  settlement.governance.councilMemberIds = [leader.id];
   for (const person of residents) {
     person.needs.food = 100;
     person.needs.water = 100;
     person.skills.gathering = 0;
     person.wealth = 10;
   }
-  residents[0].culture.cooperation = 1;
-  residents[0].skills.leadership = 1;
+  leader.culture.cooperation = 1;
+  leader.skills.leadership = 1;
   residents[2].wealth = 0;
   residents[2].culture.cooperation = 0;
   residents[3].wealth = 100;
@@ -152,7 +155,7 @@ test("l'elaborazione annuale è idempotente e il checkpoint conserva il generato
   assertWorldInvariants(restored);
 });
 
-test("uno snapshot dello schema 7 viene migrato allo schema 8", () => {
+test("uno snapshot dello schema 7 viene migrato allo schema corrente", () => {
   const world = createWorld({ seed: "criminal-migration", population: 12 });
   const legacy = JSON.parse(serializeWorld(world));
   legacy.schemaVersion = 7;

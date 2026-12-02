@@ -18,6 +18,7 @@ function prepareMigrationWorld(seed = "family-migration", population = 120) {
   first.partnerId = second.id; second.partnerId = first.id;
   first.ageDays = 30 * 365; second.ageDays = 30 * 365; child.ageDays = 10 * 365;
   child.parentIds = [first.id, second.id]; first.childIds.push(child.id); second.childIds.push(child.id); child.guardianId = first.id;
+  origin.governance.councilMemberIds = origin.governance.councilMemberIds.filter((id) => id !== child.id);
   for (const person of [first, second, child]) {
     person.culture.spirituality = 0.9; person.culture.tradition = 0.8; person.culture.beliefVector = [0.2, 0.4, 0.7];
   }
@@ -92,7 +93,7 @@ test("le cause successorie pendenti impediscono di selezionare i relativi famili
   assertWorldInvariants(world);
 });
 
-test("i salvataggi schema 5 vengono migrati e ricevono una finestra di assestamento", () => {
+test("i salvataggi schema 5 vengono migrati allo schema corrente e ricevono una finestra di assestamento", () => {
   const world = createWorld({ seed: "migration-schema", population: 16 });
   world.day = 100;
   const legacy = JSON.parse(serializeWorld(world)); legacy.schemaVersion = 5;
