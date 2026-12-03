@@ -292,3 +292,33 @@ test("la diffusione culturale resta deterministica dopo un checkpoint", () => {
   assert.equal(serializeWorld(restored), serializeWorld(whole));
   assertWorldInvariants(restored);
 });
+
+test("le invarianti rifiutano trattati marcati attivi dopo la scadenza", () => {
+  const world = makeTwoSettlements("expired-active-treaty");
+  const relation = {
+    id: world.diplomacy.nextIds.relation++,
+    settlementIds: [1, 2], score: 50, trust: 0.8, grievances: 0,
+    status: "friendly", distance: 13, contactDay: world.day, lastUpdatedDay: world.day
+  };
+  world.diplomacy.relations.push(relation);
+  world.diplomacy.treaties.push({
+    id: world.diplomacy.nextIds.treaty++, settlementIds: [1, 2],
+    kind: "non_aggressione", signedDay: world.day, expiresDay: world.day + 10, status: "active"
+  });
+  world.day += 10;
+  assert.throws(() => assertGeopoliticsInvariants(world), /Trattato attivo già scaduto/);
+});
+
+test("il controllo territoriale deve derivare da una conquista conclusa coerente", () => {
+  const world = makeTwoSettlements("invalid-occupation");
+  world.diplomacy.wars.push({
+    id: world.diplomacy.nextIds.war++, aggressorId: 1, defenderId: 2,
+    settlementIds: [1, 2], declaredDay: world.day, lastBattleDay: world.day,
+    status: "ended", outcome: "logoramento", winnerId: null, endedDay: world.day,
+    battles: 10, attackerProgress: 1, defenderProgress: 1
+  });
+  world.diplomacy.territorialControl.push({
+    settlementId: 2, controllerSettlementId: 1, sinceDay: world.day, warId: 1
+  });
+  assert.throws(() => assertGeopoliticsInvariants(world), /Controllo territoriale non giustificato/);
+});
