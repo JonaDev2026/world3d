@@ -603,6 +603,11 @@ export function assertGeopoliticsInvariants(world) {
     assert(Number.isSafeInteger(treaty.signedDay) && treaty.signedDay >= 0 && treaty.signedDay <= world.day
       && Number.isSafeInteger(treaty.expiresDay) && treaty.expiresDay > treaty.signedDay, "Date del trattato non valide");
     assert(relationPairs.has(pairKey(...treaty.settlementIds)), "Trattato senza relazione diplomatica");
+    if (treaty.status === "active") {
+      assert(treaty.expiresDay > world.day, "Trattato attivo già scaduto");
+    } else if (treaty.status === "expired") {
+      assert(treaty.expiresDay <= world.day, "Trattato dichiarato scaduto prima della scadenza");
+    }
   }
   for (const war of state.wars) {
     maxWar = Math.max(maxWar, war.id);
@@ -627,6 +632,7 @@ export function assertGeopoliticsInvariants(world) {
         && typeof war.outcome === "string", "Conclusione della guerra non valida");
     }
   }
+  const warsById = new Map(state.wars.map((war) => [war.id, war]));
   for (const control of state.territorialControl) {
     assert(settlementIds.has(control.settlementId) && settlementIds.has(control.controllerSettlementId)
       && control.settlementId !== control.controllerSettlementId && !controlIds.has(control.settlementId),
@@ -634,6 +640,11 @@ export function assertGeopoliticsInvariants(world) {
     controlIds.add(control.settlementId);
     assert(warIds.has(control.warId) && Number.isSafeInteger(control.sinceDay)
       && control.sinceDay >= 0 && control.sinceDay <= world.day, "Origine del controllo territoriale non valida");
+    const originWar = warsById.get(control.warId);
+    assert(originWar.status === "ended" && originWar.outcome === "occupazione"
+      && originWar.winnerId === control.controllerSettlementId
+      && originWar.defenderId === control.settlementId,
+      "Controllo territoriale non giustificato dall'esito della guerra");
   }
   assert(state.nextIds.relation > maxRelation && state.nextIds.treaty > maxTreaty && state.nextIds.war > maxWar,
     "Contatori diplomatici non coerenti");
