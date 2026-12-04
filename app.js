@@ -313,7 +313,7 @@ async function finishSave(message) {
       serialized: message.serialized,
       anchorAt: context.anchorAt,
       rateMsPerDay: context.rateMsPerDay
-    });
+    }, leaseOwner);
     storageState = "Operativo";
     $("save-status").textContent = `Salvataggio locale verificato · ${new Date().toLocaleTimeString("it-IT")}`;
     showNotice("");
