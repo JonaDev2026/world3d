@@ -11,12 +11,8 @@ export function openWorldDatabase(factory = globalThis.indexedDB, databaseName =
     const request = factory.open(databaseName, DATABASE_VERSION);
     request.onupgradeneeded = () => {
       const database = request.result;
-      if (!database.objectStoreNames.contains(STORE_NAME)) {
-        database.createObjectStore(STORE_NAME, { keyPath: "id" });
-      }
-      if (!database.objectStoreNames.contains(LEASE_STORE_NAME)) {
-        database.createObjectStore(LEASE_STORE_NAME, { keyPath: "id" });
-      }
+      if (!database.objectStoreNames.contains(STORE_NAME)) database.createObjectStore(STORE_NAME, { keyPath: "id" });
+      if (!database.objectStoreNames.contains(LEASE_STORE_NAME)) database.createObjectStore(LEASE_STORE_NAME, { keyPath: "id" });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error("Apertura IndexedDB non riuscita"));
@@ -85,7 +81,7 @@ export function releaseWorldLease(database, owner) {
   if (typeof owner !== "string" || !owner) return Promise.resolve(false);
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(LEASE_STORE_NAME, "readwrite");
-    const store = transaction.objectStore(LEASE_STORE_NAME);
+    const store = transaction.objectStore(LEASE_ID);
     const request = store.get(LEASE_ID);
     let released = false;
     request.onsuccess = () => {
@@ -100,22 +96,39 @@ export function releaseWorldLease(database, owner) {
   });
 }
 
-export function writeWorldCheckpoint(database, checkpoint) {
+export function writeWorldCheckpoint(database, checkpoint, owner, now = Date.now()) {
   if (!checkpoint || typeof checkpoint.serialized !== "string"
       || !Number.isFinite(checkpoint.anchorAt) || !Number.isFinite(checkpoint.rateMsPerDay)) {
     return Promise.reject(new TypeError("Checkpoint non valido"));
   }
+  if (typeof owner !== "string" || !owner || !Number.isFinite(now)) {
+    return Promise.reject(new TypeError("Proprietario o istante del blocco non validi"));
+  }
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(STORE_NAME, "readwrite");
-    transaction.objectStore(STORE_NAME).put({
-      id: CHECKPOINT_ID,
-      serialized: checkpoint.serialized,
-      anchorAt: checkpoint.anchorAt,
-      rateMsPerDay: checkpoint.rateMsPerDay,
-      savedAt: Date.now()
-    });
+    const transaction = database.transaction([STORE_NAME, LEASE_STORE_NAME], "readwrite");
+    const leaseRequest = transaction.objectStore(LEASE_STORE_NAME).get(LEASE_ID);
+    let failure = null;
+    leaseRequest.onsuccess = () => {
+      const lease = leaseRequest.result;
+      if (!lease || lease.owner !== owner || !Number.isFinite(lease.expiresAt) || lease.expiresAt <= now) {
+        failure = new Error("Salvataggio rifiutato: il blocco esclusivo del mondo non è più valido");
+        transaction.abort();
+        return;
+      }
+      transaction.objectStore(STORE_NAME).put({
+        id: CHECKPOINT_ID,
+        serialized: checkpoint.serialized,
+        anchorAt: checkpoint.anchorAt,
+        rateMsPerDay: checkpoint.rateMsPerDay,
+        savedAt: now
+      });
+    };
+    leaseRequest.onerror = () => {
+      failure = leaseRequest.error ?? new Error("Verifica del blocco non riuscita");
+      transaction.abort();
+    };
     transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error ?? new Error("Salvataggio IndexedDB non riuscito"));
-    transaction.onabort = () => reject(transaction.error ?? new Error("Salvataggio IndexedDB annullato"));
+    transaction.onerror = () => reject(failure ?? transaction.error ?? new Error("Salvataggio IndexedDB non riuscito"));
+    transaction.onabort = () => reject(failure ?? transaction.error ?? new Error("Salvataggio IndexedDB annullato"));
   });
 }
