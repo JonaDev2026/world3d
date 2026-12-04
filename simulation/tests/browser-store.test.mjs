@@ -15,3 +15,10 @@ test("i blocchi esclusivi rifiutano proprietari e durate non validi", async () =
   await assert.rejects(acquireWorldLease({}, "", 1000, 1000), /non validi/);
   await assert.rejects(renewWorldLease({}, "owner", 1000, 0), /non validi/);
 });
+
+test("un checkpoint non può essere scritto senza il proprietario del blocco", async () => {
+  const checkpoint = { serialized: "{}", anchorAt: 1000, rateMsPerDay: 10_000 };
+  await assert.rejects(writeWorldCheckpoint({}, checkpoint), /Proprietario/);
+  await assert.rejects(writeWorldCheckpoint({}, checkpoint, "", 1000), /Proprietario/);
+  await assert.rejects(writeWorldCheckpoint({}, checkpoint, "owner", Number.NaN), /Proprietario/);
+});
