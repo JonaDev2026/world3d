@@ -81,7 +81,7 @@ export function releaseWorldLease(database, owner) {
   if (typeof owner !== "string" || !owner) return Promise.resolve(false);
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(LEASE_STORE_NAME, "readwrite");
-    const store = transaction.objectStore(LEASE_ID);
+    const store = transaction.objectStore(LEASE_STORE_NAME);
     const request = store.get(LEASE_ID);
     let released = false;
     request.onsuccess = () => {
