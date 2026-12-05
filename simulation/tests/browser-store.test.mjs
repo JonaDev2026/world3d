@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { acquireWorldLease, openWorldDatabase, renewWorldLease, writeWorldCheckpoint } from "../browser-store.mjs";
+import { acquireWorldLease, isWorldLeaseValid, openWorldDatabase, renewWorldLease, writeWorldCheckpoint } from "../browser-store.mjs";
 
 test("l'applicazione rifiuta esplicitamente un browser senza IndexedDB", async () => {
   await assert.rejects(openWorldDatabase(undefined), /non è disponibile/);
@@ -21,4 +21,14 @@ test("un checkpoint non può essere scritto senza il proprietario del blocco", a
   await assert.rejects(writeWorldCheckpoint({}, checkpoint), /Proprietario/);
   await assert.rejects(writeWorldCheckpoint({}, checkpoint, "", 1000), /Proprietario/);
   await assert.rejects(writeWorldCheckpoint({}, checkpoint, "owner", Number.NaN), /Proprietario/);
+});
+
+
+test("un blocco scaduto non è più valido neppure per il suo precedente proprietario", () => {
+  const lease = { owner: "tab-a", expiresAt: 5000 };
+  assert.equal(isWorldLeaseValid(lease, "tab-a", 4999), true);
+  assert.equal(isWorldLeaseValid(lease, "tab-a", 5000), false);
+  assert.equal(isWorldLeaseValid(lease, "tab-a", 5001), false);
+  assert.equal(isWorldLeaseValid(lease, "tab-b", 4999), false);
+  assert.equal(isWorldLeaseValid({ owner: "tab-a", expiresAt: Number.NaN }, "tab-a", 4000), false);
 });
