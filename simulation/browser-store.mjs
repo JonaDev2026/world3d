@@ -55,6 +55,12 @@ export function acquireWorldLease(database, owner, now = Date.now(), leaseMs = 3
   });
 }
 
+export function isWorldLeaseValid(lease, owner, now = Date.now()) {
+  return typeof owner === "string" && owner.length > 0 && Number.isFinite(now)
+    && Boolean(lease) && lease.owner === owner
+    && Number.isFinite(lease.expiresAt) && lease.expiresAt > now;
+}
+
 export function renewWorldLease(database, owner, now = Date.now(), leaseMs = 30_000) {
   if (typeof owner !== "string" || !owner || !Number.isFinite(now) || !Number.isFinite(leaseMs) || leaseMs <= 0) {
     return Promise.reject(new TypeError("Proprietario o durata del blocco non validi"));
@@ -66,7 +72,7 @@ export function renewWorldLease(database, owner, now = Date.now(), leaseMs = 30_
     let renewed = false;
     request.onsuccess = () => {
       const current = request.result;
-      if (!current || current.owner !== owner) return;
+      if (!isWorldLeaseValid(current, owner, now)) return;
       store.put({ id: LEASE_ID, owner, expiresAt: now + leaseMs });
       renewed = true;
     };
@@ -110,7 +116,7 @@ export function writeWorldCheckpoint(database, checkpoint, owner, now = Date.now
     let failure = null;
     leaseRequest.onsuccess = () => {
       const lease = leaseRequest.result;
-      if (!lease || lease.owner !== owner || !Number.isFinite(lease.expiresAt) || lease.expiresAt <= now) {
+      if (!isWorldLeaseValid(lease, owner, now)) {
         failure = new Error("Salvataggio rifiutato: il blocco esclusivo del mondo non è più valido");
         transaction.abort();
         return;
