@@ -104,7 +104,8 @@ export function releaseWorldLease(database, owner) {
 
 export function writeWorldCheckpoint(database, checkpoint, owner, now = Date.now()) {
   if (!checkpoint || typeof checkpoint.serialized !== "string"
-      || !Number.isFinite(checkpoint.anchorAt) || !Number.isFinite(checkpoint.rateMsPerDay)) {
+      || !Number.isFinite(checkpoint.anchorAt) || !Number.isFinite(checkpoint.rateMsPerDay)
+      || checkpoint.rateMsPerDay <= 0) {
     return Promise.reject(new TypeError("Checkpoint non valido"));
   }
   if (typeof owner !== "string" || !owner || !Number.isFinite(now)) {
