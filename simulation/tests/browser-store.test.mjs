@@ -9,6 +9,8 @@ test("l'applicazione rifiuta esplicitamente un browser senza IndexedDB", async (
 test("un checkpoint privo di snapshot o ancora temporale non viene scritto", async () => {
   await assert.rejects(writeWorldCheckpoint({}, { serialized: "{}", anchorAt: Number.NaN, rateMsPerDay: 10_000 }), /non valido/);
   await assert.rejects(writeWorldCheckpoint({}, { serialized: 42, anchorAt: 1000, rateMsPerDay: 10_000 }), /non valido/);
+  await assert.rejects(writeWorldCheckpoint({}, { serialized: "{}", anchorAt: 1000, rateMsPerDay: 0 }), /non valido/);
+  await assert.rejects(writeWorldCheckpoint({}, { serialized: "{}", anchorAt: 1000, rateMsPerDay: -1 }), /non valido/);
 });
 
 test("i blocchi esclusivi rifiutano proprietari e durate non validi", async () => {
