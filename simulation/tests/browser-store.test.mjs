@@ -34,3 +34,13 @@ test("un blocco scaduto non è più valido neppure per il suo precedente proprie
   assert.equal(isWorldLeaseValid(lease, "tab-b", 4999), false);
   assert.equal(isWorldLeaseValid({ owner: "tab-a", expiresAt: Number.NaN }, "tab-a", 4000), false);
 });
+
+
+test("checkpoint con ancora negativa e blocchi con scadenza overflow vengono rifiutati", async () => {
+  await assert.rejects(
+    writeWorldCheckpoint({}, { serialized: "{}", anchorAt: -1, rateMsPerDay: 10_000 }, "owner", 1000),
+    /non valido/
+  );
+  await assert.rejects(acquireWorldLease({}, "owner", Number.MAX_VALUE, Number.MAX_VALUE), /non validi/);
+  await assert.rejects(renewWorldLease({}, "owner", Number.MAX_VALUE, Number.MAX_VALUE), /non validi/);
+});
