@@ -62,7 +62,7 @@ export function isWorldLeaseValid(lease, owner, now = Date.now()) {
 }
 
 export function renewWorldLease(database, owner, now = Date.now(), leaseMs = 30_000) {
-  if (typeof owner !== "string" || !owner || !Number.isFinite(now) || !Number.isFinite(leaseMs) || leaseMs <= 0) {
+  if (typeof owner !== "string" || !owner || !Number.isFinite(now) || !Number.isFinite(leaseMs) || leaseMs <= 0 || !Number.isFinite(now + leaseMs)) {
     return Promise.reject(new TypeError("Proprietario o durata del blocco non validi"));
   }
   return new Promise((resolve, reject) => {
