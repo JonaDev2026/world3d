@@ -164,7 +164,7 @@ test("le capacità dichiarate distinguono i sistemi parziali o non implementati"
   assert.equal(SIMULATION_CAPABILITIES.diplomaticTreatyExpiry, true);
   assert.equal(SIMULATION_CAPABILITIES.interSettlementCulturalDiffusion, "basic");
   assert.equal(SIMULATION_CAPABILITIES.diplomacyWarAndMigration, "partial");
-  assert.equal(SIMULATION_CAPABILITIES.browserPersistenceAndOfflineCatchup, "not_implemented");
+  assert.equal(SIMULATION_CAPABILITIES.browserPersistenceAndOfflineCatchup, "basic");
 });
 
 test("le invarianti rifiutano una relazione di coppia incoerente", () => {
