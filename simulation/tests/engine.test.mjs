@@ -513,3 +513,24 @@ test("una persona può convertirsi quando le sue credenze convergono verso un'al
   assert.equal(event.effects[0].nuovaReligione, target.id);
   assertWorldInvariants(world);
 });
+
+
+test("il calendario risolve date lontane senza perdere la ciclicità gregoriana", () => {
+  for (const year of [400, 10000, 1000000]) {
+    for (const date of [
+      { year, month: 1, day: 1 },
+      { year, month: 2, day: isLeapYear(year) ? 29 : 28 },
+      { year, month: 12, day: 31 }
+    ]) {
+      const index = dayIndexFromDate(date);
+      assert.deepEqual(calendarDate(index), {
+        ...date,
+        dayOfYear: index - dayIndexFromDate({ year, month: 1, day: 1 }),
+        dayIndex: index
+      });
+    }
+  }
+  assert.deepEqual(calendarDate(146097), {
+    year: 400, month: 1, day: 1, dayOfYear: 0, dayIndex: 146097
+  });
+});

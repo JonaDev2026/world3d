@@ -60,10 +60,16 @@ export function isLeapYear(year) {
 
 export function calendarDate(dayIndex) {
   assert(Number.isSafeInteger(dayIndex) && dayIndex >= 0, "Il giorno deve essere un intero non negativo");
-  let remaining = dayIndex;
-  let year = 0;
-  while (remaining >= (isLeapYear(year) ? 366 : 365)) {
-    remaining -= isLeapYear(year) ? 366 : 365;
+  // Il calendario gregoriano ripete la distribuzione degli anni bisestili ogni 400 anni.
+  // Ridurre prima ai cicli evita una scansione lineare dall'Anno 0 per date molto lontane.
+  const cycle = Math.floor(dayIndex / 146097);
+  let remaining = dayIndex - cycle * 146097;
+  let year = cycle * 400;
+  const cycleEnd = year + 400;
+  while (year < cycleEnd) {
+    const yearLength = isLeapYear(year) ? 366 : 365;
+    if (remaining < yearLength) break;
+    remaining -= yearLength;
     year += 1;
   }
   const lengths = isLeapYear(year) ? MONTH_LENGTHS_LEAP : MONTH_LENGTHS_COMMON;
