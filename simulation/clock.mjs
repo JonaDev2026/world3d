@@ -13,6 +13,7 @@ export function accumulateElapsed(remainderMs, elapsedMs, rateMsPerDay = DAY_DUR
   if (remainderMs < 0 || remainderMs >= rateMsPerDay) throw new RangeError("Il resto temporale non è normalizzato");
   if (elapsedMs < 0) throw new RangeError("Il tempo trascorso non può essere negativo");
   const total = remainderMs + elapsedMs;
+  if (!Number.isFinite(total)) throw new RangeError("La somma del tempo trascorso supera il limite numerico");
   const days = Math.floor(total / rateMsPerDay);
   return { days, remainderMs: total - days * rateMsPerDay };
 }
