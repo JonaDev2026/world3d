@@ -33,3 +33,9 @@ test("input temporali non validi vengono rifiutati", () => {
 test("un recupero eccessivo viene rifiutato invece di troncare silenziosamente il tempo", () => {
   assert.throws(() => calculateCatchUp(0, 10_000 * 3_650_001), /limite di sicurezza/);
 });
+
+
+test("l'accumulo rifiuta la somma di intervalli finiti che causa overflow", () => {
+  assert.throws(() => accumulateElapsed(Number.MAX_VALUE / 2, Number.MAX_VALUE / 2), /limite numerico/);
+  assert.throws(() => accumulateElapsed(1, Number.MAX_VALUE), /limite numerico/);
+});
