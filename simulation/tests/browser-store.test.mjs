@@ -43,4 +43,8 @@ test("checkpoint con ancora negativa e blocchi con scadenza overflow vengono rif
   );
   await assert.rejects(acquireWorldLease({}, "owner", Number.MAX_VALUE, Number.MAX_VALUE), /non validi/);
   await assert.rejects(renewWorldLease({}, "owner", Number.MAX_VALUE, Number.MAX_VALUE), /non validi/);
+  await assert.rejects(acquireWorldLease({}, "owner", -1, 1000), /non validi/);
+  await assert.rejects(renewWorldLease({}, "owner", -1, 1000), /non validi/);
+  assert.equal(isWorldLeaseValid({ owner: "owner", expiresAt: 1000 }, "owner", -1), false);
+  await assert.rejects(writeWorldCheckpoint({}, { serialized: "{}", anchorAt: 0, rateMsPerDay: 10_000 }, "owner", -1), /non validi/);
 });
