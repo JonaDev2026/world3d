@@ -25,6 +25,8 @@ test("la durata del giorno è configurabile senza perdere precisione", () => {
 
 test("input temporali non validi vengono rifiutati", () => {
   assert.throws(() => calculateCatchUp(Number.NaN, 1000), /finito/);
+  assert.throws(() => calculateCatchUp(-1, 1000), /non possono essere negativi/);
+  assert.throws(() => calculateCatchUp(0, -1), /non possono essere negativi/);
   assert.throws(() => accumulateElapsed(-1, 1000), /normalizzato/);
   assert.throws(() => accumulateElapsed(0, -1), /negativo/);
   assert.throws(() => accumulateElapsed(0, 1, 0), /positiva/);
