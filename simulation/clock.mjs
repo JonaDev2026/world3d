@@ -23,6 +23,7 @@ export function calculateCatchUp(anchorAt, now = Date.now(), rateMsPerDay = DAY_
   assertFinite(now, "L'ora corrente");
   assertFinite(rateMsPerDay, "La durata del giorno");
   if (rateMsPerDay <= 0) throw new RangeError("La durata del giorno deve essere positiva");
+  if (anchorAt < 0 || now < 0) throw new RangeError("Gli istanti temporali non possono essere negativi");
   const elapsedMs = Math.max(0, now - anchorAt);
   const result = accumulateElapsed(0, elapsedMs, rateMsPerDay);
   if (result.days > MAX_CATCHUP_DAYS) {
