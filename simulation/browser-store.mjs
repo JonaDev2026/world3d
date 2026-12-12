@@ -34,7 +34,7 @@ export function readWorldCheckpoint(database) {
 }
 
 export function acquireWorldLease(database, owner, now = Date.now(), leaseMs = 30_000) {
-  if (typeof owner !== "string" || !owner || !Number.isFinite(now) || !Number.isFinite(leaseMs) || leaseMs <= 0 || !Number.isFinite(now + leaseMs)) {
+  if (typeof owner !== "string" || !owner || !Number.isFinite(now) || now < 0 || !Number.isFinite(leaseMs) || leaseMs <= 0 || !Number.isFinite(now + leaseMs)) {
     return Promise.reject(new TypeError("Proprietario o durata del blocco non validi"));
   }
   return new Promise((resolve, reject) => {
@@ -56,7 +56,7 @@ export function acquireWorldLease(database, owner, now = Date.now(), leaseMs = 3
 }
 
 export function isWorldLeaseValid(lease, owner, now = Date.now()) {
-  return typeof owner === "string" && owner.length > 0 && Number.isFinite(now)
+  return typeof owner === "string" && owner.length > 0 && Number.isFinite(now) && now >= 0
     && Boolean(lease) && lease.owner === owner
     && Number.isFinite(lease.expiresAt) && lease.expiresAt > now;
 }
@@ -108,7 +108,7 @@ export function writeWorldCheckpoint(database, checkpoint, owner, now = Date.now
       || checkpoint.rateMsPerDay <= 0) {
     return Promise.reject(new TypeError("Checkpoint non valido"));
   }
-  if (typeof owner !== "string" || !owner || !Number.isFinite(now)) {
+  if (typeof owner !== "string" || !owner || !Number.isFinite(now) || now < 0) {
     return Promise.reject(new TypeError("Proprietario o istante del blocco non validi"));
   }
   return new Promise((resolve, reject) => {
