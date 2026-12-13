@@ -11,9 +11,19 @@ function daysBeforeYear(year) {
 }
 
 function calendarDate(dayIndex) {
-  let remaining = dayIndex, year = 0;
-  while (remaining >= (isLeapYear(year) ? 366 : 365)) {
-    remaining -= isLeapYear(year) ? 366 : 365;
+  if (!Number.isSafeInteger(dayIndex) || dayIndex < 0) {
+    throw new RangeError("Il giorno diplomatico deve essere un intero non negativo sicuro");
+  }
+  // Il calendario gregoriano ripete il ciclo bisestile ogni 400 anni.
+  // La riduzione evita scansioni dall'Anno 0 per eventi in epoche remote.
+  const cycle = Math.floor(dayIndex / 146097);
+  let remaining = dayIndex - cycle * 146097;
+  let year = cycle * 400;
+  const cycleEnd = year + 400;
+  while (year < cycleEnd) {
+    const yearLength = isLeapYear(year) ? 366 : 365;
+    if (remaining < yearLength) break;
+    remaining -= yearLength;
     year += 1;
   }
   const lengths = isLeapYear(year) ? MONTH_LENGTHS_LEAP : MONTH_LENGTHS_COMMON;
