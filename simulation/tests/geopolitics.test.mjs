@@ -53,6 +53,19 @@ function advanceToNextYear(world) {
   world.day += leap ? 366 : 365;
 }
 
+test("gli eventi diplomatici mantengono il calendario efficiente nelle epoche remote", () => {
+  const world = makeTwoSettlements("remote-geopolitics-calendar");
+  world.day = dayIndexFromDate({ year: 1_000_000, month: 1, day: 1 });
+  advanceGeopolitics(world);
+  const contact = world.events.find((event) => event.type === "contatto_diplomatico");
+  assert.ok(contact);
+  assert.deepEqual(contact.date, {
+    year: 1_000_000, month: 1, day: 1, dayOfYear: 0, dayIndex: world.day
+  });
+  assertGeopoliticsInvariants(world);
+  assertWorldInvariants(world);
+});
+
 test("i contatti diplomatici nascono solo tra insediamenti raggiungibili", () => {
   const world = makeTwoSettlements();
   advanceGeopolitics(world);
