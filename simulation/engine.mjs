@@ -1191,6 +1191,7 @@ function advanceSettlement(world, settlement) {
 export function advanceDays(world, count = 1) {
   assertWorldInvariants(world);
   assert(Number.isSafeInteger(count) && count >= 0 && count <= 1_000_000, "Numero di giorni non valido");
+  assert(Number.isSafeInteger(world.day + count), "L’avanzamento supererebbe il limite temporale sicuro");
   for (let i = 0; i < count; i += 1) {
     advanceGeopolitics(world);
     const date = calendarDate(world.day);
