@@ -534,3 +534,16 @@ test("il calendario risolve date lontane senza perdere la ciclicità gregoriana"
     year: 400, month: 1, day: 1, dayOfYear: 0, dayIndex: 146097
   });
 });
+
+test("l'avanzamento che supera il limite temporale sicuro è rifiutato senza mutare il mondo", () => {
+  const world = createWorld({ seed: "safe-day-overflow", population: 8 });
+  world.day = Number.MAX_SAFE_INTEGER - 1;
+  const before = serializeWorld(world);
+
+  assert.throws(
+    () => advanceDays(world, 2),
+    /limite temporale sicuro/
+  );
+  assert.equal(serializeWorld(world), before);
+  assert.equal(world.day, Number.MAX_SAFE_INTEGER - 1);
+});
