@@ -83,3 +83,18 @@ test("un intervallo di recupero oltre il limite viene rifiutato senza corrompere
   const snapshot = await dispatch("snapshot", { type: "snapshot", requestId: 5 });
   assert.equal(JSON.parse(snapshot.serialized).day, 0);
 });
+
+
+test("un recupero non valido non sostituisce il mondo già caricato nel Worker", async () => {
+  const ready = await dispatch("ready", { type: "init", seed: "worker-init-guard", population: 12 });
+  const before = await dispatch("snapshot", { type: "snapshot", requestId: 6 });
+  assert.equal(ready.view.summary.day, 0);
+
+  const error = await dispatch("error", {
+    type: "init", snapshot: before.serialized, elapsedDays: 1.5
+  });
+  assert.match(error.message, /recupero non valido/);
+
+  const after = await dispatch("snapshot", { type: "snapshot", requestId: 7 });
+  assert.equal(after.serialized, before.serialized);
+});
