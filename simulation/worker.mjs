@@ -99,11 +99,15 @@ async function advanceInChunks(days, phase, requestId = null) {
 }
 async function handle(message) {
   if (message.type === "init") {
-    world = message.snapshot ? deserializeWorld(message.snapshot)
-      : createWorld({ seed: message.seed ?? "world3d", population: message.population ?? 48 });
-    ensureGeopolitics(world);
-    assertGeopoliticsInvariants(world);
     const elapsedDays = message.elapsedDays ?? 0;
+    if (!Number.isSafeInteger(elapsedDays) || elapsedDays < 0 || elapsedDays > 3_650_000) {
+      throw new RangeError("Intervallo di recupero non valido");
+    }
+    const nextWorld = message.snapshot ? deserializeWorld(message.snapshot)
+      : createWorld({ seed: message.seed ?? "world3d", population: message.population ?? 48 });
+    ensureGeopolitics(nextWorld);
+    assertGeopoliticsInvariants(nextWorld);
+    world = nextWorld;
     if (elapsedDays > 0) await advanceInChunks(elapsedDays, "recupero");
     send({ type: "ready", recoveredDays: elapsedDays, view: buildView() });
     return;
