@@ -101,10 +101,11 @@ export function orbitalStateAtMeanAnomaly(orbit, meanAnomalyRad) {
   const eccentricAnomalyRad = solveKeplerEquation(meanAnomalyRad, orbit.eccentricity);
   const { semimajorAxisAu: a, eccentricity: e, siderealPeriodDays } = orbit;
   const distanceAu = a * (1 - e * Math.cos(eccentricAnomalyRad));
-  const trueAnomalyRad = 2 * Math.atan2(
+  const rawTrueAnomalyRad = 2 * Math.atan2(
     Math.sqrt(1 + e) * Math.sin(eccentricAnomalyRad / 2),
     Math.sqrt(1 - e) * Math.cos(eccentricAnomalyRad / 2)
   );
+  const trueAnomalyRad = (rawTrueAnomalyRad + 2 * Math.PI) % (2 * Math.PI);
 
   return Object.freeze({
     meanAnomalyRad: ((meanAnomalyRad % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI),
