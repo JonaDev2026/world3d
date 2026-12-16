@@ -221,3 +221,10 @@ This file is a chronological, evidence-based record of the repository's developm
 - Add parent-relative ephemerides and pages for major moons after the planetary snapshot format is validated.
 - Replace the schematic marker positions only when a complete, time-stamped, frame-consistent ephemeris dataset is available.
 
+
+## 2026-12-16 — Browser maintenance controls
+
+- Added a maintenance panel with a versioned application reload, cleanup of this site's Cache Storage/service-worker registrations, interface reset, and an explicitly confirmed civilization-checkpoint reset.
+- Routine refresh and cache cleanup do not delete IndexedDB. Destructive reset is limited to the local `world3d-civilization` database, requires this tab's exclusive lease, refuses to proceed during a save, and reports blocked deletion rather than claiming success.
+- Astronomical data and published repository history are outside the reset path.
+- Source-level checks are pending. Browser interaction tests and the full `npm test` suite have not been run; runtime behavior is not yet certified.
