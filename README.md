@@ -1,5 +1,11 @@
 # World3D
 
+## Live application
+
+**Open World3D:** https://jonadev2026.github.io/world3d/
+
+The public application is hosted on GitHub Pages. Open the link above to load the web interface and start the simulation. The repository contains the source code; the Pages site is the deployed browser application.
+
 **World3D is an experimental, deterministic civilization simulation.** It models a society as a collection of people, families, settlements, resources, institutions and historical events that evolve through simulation rules rather than scripted missions or a continuously connected generative-AI service.
 
 > **Project status:** experimental prototype. The current implementation has a functioning simulation engine and browser dashboard, but it does **not yet contain the intended procedural planet, continental geography or evolving world map**. The richer multi-tab interface and deeper technology/AI systems are development goals, not completed features.
