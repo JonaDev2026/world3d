@@ -4,19 +4,19 @@
 
 **Open World3D:** https://jonadev2026.github.io/world3d/
 
-The public application is hosted on GitHub Pages. Open the link above to load the web interface and start the simulation. The repository contains the source code; the Pages site is the deployed browser application.
+The public observatory is hosted on GitHub Pages. The repository contains the source code and versioned research documentation; the Pages site is the read-only-facing visual entry point for the Solar System map. The older civilization engine remains available as a separate experimental subsystem.
 
-**World3D is an experimental, deterministic civilization simulation.** It models a society as a collection of people, families, settlements, resources, institutions and historical events that evolve through simulation rules rather than scripted missions or a continuously connected generative-AI service.
+**World3D is an experimental Solar System observatory and multi-scale simulation project.** Its long-term goal is to connect stellar and orbital conditions, planetary environments, possible biospheres and (where applicable) civilizations through reproducible models and traceable causal histories. The repository also contains an earlier deterministic civilization engine.
 
-> **Project status:** experimental prototype. The current implementation has a functioning simulation engine and browser dashboard, but it does **not yet contain the intended procedural planet, continental geography or evolving world map**. The richer multi-tab interface and deeper technology/AI systems are development goals, not completed features.
+> **Project status:** experimental prototype. The main page now includes the first interactive Solar System observatory map and reference cards for the Sun, eight planets and Pluto. Its orbital layout is explicitly schematic: marker phases are illustrative, radial spacing is logarithmic, and it does **not** show current ephemeris positions. The astronomy calculations remain a separate mathematical foundation; high-precision synchronized positions, moons and coupled planetary environments are not yet implemented.
 
 ## Vision
 
-World3D aims to become a long-running historical world simulation. Human communities should emerge, adapt to environmental conditions, exchange knowledge, develop institutions and technologies, migrate, cooperate and come into conflict. The history should arise from the interaction of simulated systems rather than from a predefined storyline.
+World3D is intended to become a public observatory of the real Solar System. The Sun, planets and major moons will have individual pages or tabs, but they will share one synchronized system state. A change in stellar luminosity, orbital geometry or planetary environment should propagate through documented physical dependencies rather than appear as an isolated animation.
 
-The intended world is a fictional, physically plausible planet with its own continents, oceans, terrain, climate, biomes and natural resources. Its geography should be generated reproducibly from a seed. Over time, the human footprint on that geography should change: settlements grow, routes form, borders shift, cultivated land expands, populations migrate and societies transform their surroundings.
+The public website should primarily display versioned data and histories published by the project. Visitors should not need to run the scientific simulation locally. During the GitHub Pages phase, the site remains static: persistent computation and data publication require a separate scheduled cloud process or, later, a dedicated server. No always-on server is currently part of the repository.
 
-The simulation is intended to run locally in the browser. External generative AI must not be a runtime requirement. Individual and institutional intelligence should emerge from local, testable decision-making, learning, memory, planning and adaptation systems.
+Observed measurements, numerical model outputs and hypothetical scenarios must remain visibly distinct. External generative AI is not a scientific authority or a runtime requirement; model behavior must be deterministic where reproducibility is claimed.
 
 ## Current implementation
 
@@ -25,6 +25,7 @@ The engine currently declares the following capabilities. The labels **basic** a
 | Area | Current code-level scope |
 |---|---|
 | Determinism and time | Seeded deterministic randomness; calendar beginning at Year 0 |\n| Astronomy foundation | Approximate Solar System reference catalogue, elliptical Kepler solver, inverse-square stellar irradiance and idealized effective radiating temperature; not yet coupled to the civilization engine |
+| Public observatory UI | Interactive schematic heliocentric map, selectable Sun/planet/dwarf-planet cards, zoom controls and responsive layout; marker phases are illustrative, not live ephemerides |
 | Population | Individual aging, births, deaths and reciprocal partnerships |
 | Families | Basic guardianship, inheritance and family migration |
 | Daily life | Basic needs, work decisions, skills and resource use |
@@ -74,7 +75,7 @@ The project is a dependency-light JavaScript ES-module application.
 
 The engine uses seeded randomness to make simulation runs reproducible for a given initial state and sequence of actions. The Worker keeps simulation work separate from the main browser UI thread. IndexedDB stores local checkpoints; the current storage design is browser-local, not cloud synchronization.
 
-## Scientific model\n\nThe planetary and life-science research direction, including the exact scope and limitations of the first astronomy implementation, is documented in [docs/SCIENTIFIC_MODEL.md](docs/SCIENTIFIC_MODEL.md). The current orbital module is a mathematical foundation only: it does not yet model planetary climate, life or habitability.\n\n## Requirements
+## Scientific model\n\nThe planetary and life-science research direction, the first observatory interface and the exact scope and limitations of the astronomy implementation are documented in [docs/SCIENTIFIC_MODEL.md](docs/SCIENTIFIC_MODEL.md). The current orbital module is a mathematical foundation only: it does not yet provide synchronized ephemerides, planetary climate, life or habitability.\n\n## Requirements
 
 - A modern browser with JavaScript ES modules, Web Workers and IndexedDB.
 - Node.js with support for ES modules and the built-in `node:test` test runner.
