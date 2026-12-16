@@ -11,10 +11,14 @@
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <p class="eyebrow">WORLD3D · SISTEMA STORICO AUTONOMO</p>
-      <h1>Simulazione di civiltà</h1>
-      <p class="subtitle">Un mondo deterministico che evolve senza chiamate continue a modelli AI.</p>
+    <a class="brand-lockup" href="./" aria-label="World3D, pagina iniziale">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span><span class="brand-name">WORLD3D</span><span class="brand-caption">CIVILIZATION SIMULATION</span></span>
+    </a>
+    <div class="topbar-title">
+      <p class="eyebrow">AN AGENT-BASED WORLD MODEL</p>
+      <h1>Osservatorio della civiltà</h1>
+      <p class="subtitle">Un mondo autonomo, una storia che emerge dalle interazioni.</p>
     </div>
     <div class="runtime-state" aria-live="polite">
       <span class="state-dot" id="state-dot"></span>
@@ -56,6 +60,15 @@
         </div>
       </section>
 
+      <nav class="view-nav" aria-label="Sezioni della simulazione">
+        <button class="view-tab is-active" type="button" data-view-target="overview" aria-pressed="true">Panoramica</button>
+        <button class="view-tab" type="button" data-view-target="map" aria-pressed="false">Mappa</button>
+        <button class="view-tab" type="button" data-view-target="society" aria-pressed="false">Insediamenti</button>
+        <button class="view-tab" type="button" data-view-target="relations" aria-pressed="false">Diplomazia</button>
+        <button class="view-tab" type="button" data-view-target="history" aria-pressed="false">Cronologia</button>
+        <button class="view-tab" type="button" data-view-target="model" aria-pressed="false">Modello</button>
+      </nav>
+
       <section class="stats-grid" id="stats-grid" aria-label="Indicatori demografici e storici">
         <article class="stat-card"><span>Popolazione viva</span><strong id="stat-population">—</strong><small id="stat-deaths">— decessi registrati</small></article>
         <article class="stat-card"><span>Insediamenti</span><strong id="stat-settlements">—</strong><small id="stat-migrations">— migrazioni</small></article>
@@ -69,25 +82,33 @@
       </section>
 
       <div class="main-grid">
-        <section class="panel map-panel">
+        <section class="panel map-panel" data-view-section="map">
           <div class="section-heading">
             <div><p class="eyebrow">GEOGRAFIA</p><h2>Insediamenti</h2></div>
             <span class="panel-count" id="map-count">0</span>
           </div>
-          <div class="map-frame">
-            <svg id="world-map" viewBox="0 0 100 100" role="img" aria-label="Mappa bidimensionale degli insediamenti"></svg>
+          <div class="map-toolbar" aria-label="Controlli della mappa">
+            <span class="map-scale-label">ESPLORAZIONE LOCALE</span>
+            <div class="map-controls">
+              <button type="button" id="map-zoom-out" aria-label="Riduci zoom">−</button>
+              <button type="button" id="map-zoom-reset" aria-label="Reimposta mappa">Reimposta</button>
+              <button type="button" id="map-zoom-in" aria-label="Aumenta zoom">+</button>
+            </div>
           </div>
-          <p class="map-note">Coordinate relative. Le linee verdi indicano rotte commerciali, quelle rosse conflitti armati; i punti color ambra sono territori occupati.</p>
+          <div class="map-frame" id="map-frame">
+            <svg id="world-map" viewBox="0 0 100 100" role="img" aria-label="Mappa relativa degli insediamenti, delle rotte commerciali e dei conflitti"></svg>
+          </div>
+          <p class="map-note">Questa versione mostra le coordinate relative degli insediamenti attualmente simulati. Trascina per spostarti e usa la rotella o i controlli per ingrandire. La geografia planetaria fisica è ancora in sviluppo: non viene rappresentata con continenti fittizi.</p>
         </section>
 
-        <section class="panel settlements-panel">
+        <section class="panel settlements-panel" data-view-section="society">
           <div class="section-heading">
             <div><p class="eyebrow">DATI LOCALI</p><h2>Risorse e popolazione</h2></div>
           </div>
           <div id="settlement-list" class="settlement-list"><p class="muted">In attesa dei dati.</p></div>
         </section>
 
-        <section class="panel diplomacy-panel">
+        <section class="panel diplomacy-panel" data-view-section="relations">
           <div class="section-heading">
             <div><p class="eyebrow">RELAZIONI TRA COMUNITÀ</p><h2>Diplomazia e conflitti</h2></div>
             <span class="panel-count" id="diplomacy-count">0</span>
@@ -95,7 +116,7 @@
           <div id="diplomacy-list" class="diplomacy-list"><p class="muted">Nessuna relazione diplomatica registrata.</p></div>
         </section>
 
-        <section class="panel history-panel">
+        <section class="panel history-panel" data-view-section="history">
           <div class="section-heading">
             <div><p class="eyebrow">MEMORIA CONSULTABILE</p><h2>Cronologia</h2></div>
             <span class="panel-count" id="history-count">0</span>
@@ -103,7 +124,7 @@
           <ol id="history-list" class="history-list"><li class="muted">Nessun evento disponibile.</li></ol>
         </section>
 
-        <section class="panel capabilities-panel">
+        <section class="panel capabilities-panel" data-view-section="model">
           <div class="section-heading">
             <div><p class="eyebrow">TRASPARENZA DEL MODELLO</p><h2>Sistemi implementati</h2></div>
           </div>
@@ -123,7 +144,7 @@
   </main>
 
   <footer class="footer">
-    <span>World3D · Simulazione deterministica</span>
+    <span>WORLD3D <span class="footer-divider">/</span> Simulazione deterministica di civiltà</span>
     <span id="save-status">Salvataggio non ancora verificato</span>
   </footer>
 </body>
