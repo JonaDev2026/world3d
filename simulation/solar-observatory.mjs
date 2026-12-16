@@ -63,7 +63,7 @@ export const OBSERVATORY_BODIES = Object.freeze([
 function orbitalRadius(body) {
   if (body.id === "sun") return 0;
   // Logarithmic display spacing keeps the inner planets selectable.
-  return 64 + Math.log1p(body.semimajorAxisAu) * 112;
+  return 64 + Math.log1p(body.semimajorAxisAu) * 62;
 }
 
 function formatNumber(value, digits = 3) {
