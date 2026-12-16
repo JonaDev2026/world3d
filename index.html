@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#10131b">
   <meta name="description" content="Osservatorio scientifico del Sistema Solare: pianeti, orbite, dati astronomici e cronologie evolutive.">
   <title>World3D — Osservatorio del Sistema Solare</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=world3d-20261216-maintenance">
+  <script type="module" src="./app.js?v=world3d-20261216-maintenance"></script>
 </head>
 <body>
   <header class="topbar">
@@ -198,6 +198,17 @@
           <p class="form-note">Il recupero di una singola riapertura oltre 10.000 anni viene rifiutato per evitare un'elaborazione incontrollata; il checkpoint originale non viene sovrascritto.</p>
         </section>
       </div>
+    </section>
+
+    <section class="maintenance-panel panel" id="maintenance-panel" aria-labelledby="maintenance-heading">
+      <div class="section-heading"><div><p class="eyebrow">STRUMENTI LOCALI</p><h2 id="maintenance-heading">Manutenzione</h2><p class="muted">Interventi sul browser corrente. I dati scientifici e la cronologia restano intatti, salvo il reset esplicito della simulazione di civiltà.</p></div></div>
+      <div class="maintenance-grid">
+        <article class="maintenance-action"><div><h3>Aggiorna applicazione</h3><p>Ricarica la pagina con una chiave nuova per evitare risorse temporanee obsolete.</p></div><button type="button" class="secondary-button" id="maintenance-refresh">Aggiorna ora</button></article>
+        <article class="maintenance-action"><div><h3>Pulisci cache temporanee</h3><p>Rimuove soltanto Cache Storage e service worker di questo sito. Non tocca IndexedDB.</p></div><button type="button" class="secondary-button" id="maintenance-cache">Pulisci cache</button></article>
+        <article class="maintenance-action"><div><h3>Ripristina interfaccia</h3><p>Ricarica la vista iniziale e azzera zoom, trascinamenti e selezioni temporanee.</p></div><button type="button" class="secondary-button" id="maintenance-ui-reset">Ripristina vista</button></article>
+        <article class="maintenance-action maintenance-danger"><div><h3>Reset simulazione civiltà</h3><p>Elimina soltanto il checkpoint locale della simulazione di civiltà in questo browser. Operazione irreversibile; non cancella codice, dati astronomici o cronologie pubblicate.</p></div><button type="button" class="danger-button" id="maintenance-world-reset">Reset simulazione…</button></article>
+      </div>
+      <p class="maintenance-feedback" id="maintenance-feedback" role="status" aria-live="polite">La manutenzione riguarda soltanto questo browser.</p>
     </section>
 
     <section class="notice-panel" id="notice-panel" hidden role="status" aria-live="polite"></section>
