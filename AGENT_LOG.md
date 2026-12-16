@@ -183,3 +183,41 @@ This file is a chronological, evidence-based record of the repository's developm
 - Design and test the shared planetary-system state and data contracts before coupling astronomy to climate, geography or civilization.
 - Add real Solar System ephemeris/epoch handling only from an authoritative source; do not infer synchronized phases from the simplified catalogue.
 - Continue with one validated vertical slice at a time: planetary energy balance, then environmental state, then ecological hypotheses, then civilization coupling.
+
+
+### 2026-12-16 — First interactive Solar System observatory map
+
+**Objective**
+- Begin the shift from the settlement-only map toward the requested public Solar System observatory, while keeping illustrative geometry distinct from real-time astronomical positions.
+
+**Work performed**
+- Added `simulation/solar-observatory.mjs`, reusing the existing approximate NASA/NSSDC-derived reference catalogue and exposing selectable Sun/planet/dwarf-planet details.
+- Added a dark-space heliocentric diagram with orbit ellipses, selectable body markers, logarithmic radial spacing and zoom controls. The map is responsive and remains available independently of the older civilization simulation's IndexedDB startup.
+- Updated the main page identity and added a dedicated Solar System panel ahead of the legacy civilization dashboard.
+- Added focused tests for the observatory catalogue, body lookup and SVG map fragment.
+- Updated the README and scientific model to state that the current map is schematic and not a synchronized ephemeris.
+- Reviewed NASA/JPL Horizons API documentation. The API provides vector ephemerides but NASA's API usage policy says the APIs must not be embedded directly in websites; the planned Pages implementation therefore needs externally generated, versioned snapshots rather than direct browser requests.
+
+**Files changed**
+- `index.html`
+- `styles.css`
+- `app.js`
+- `simulation/solar-observatory.mjs` — added.
+- `simulation/tests/solar-observatory.test.mjs` — added.
+- `README.md`
+- `docs/SCIENTIFIC_MODEL.md`
+
+**Verification**
+- Static source review confirms the new panel is independent of the legacy civilization simulation startup and the map uses the shared orbital reference catalogue.
+- Added four Node test cases, but `npm test` has **not** been executed in this environment.
+- No real-browser rendering, keyboard, touch, theme or responsive checks have been performed.
+- No live ephemeris data is connected. Planet markers are deliberately illustrative and are not current positions.
+- No workflow, repository settings, external service, secret or permission was changed.
+
+**Outstanding work**
+- Execute `npm test` and perform real browser checks at desktop/mobile sizes in Dark and Light themes.
+- Verify visual map selection and zoom behavior, including keyboard accessibility.
+- Implement a synchronized JPL Horizons snapshot pipeline only through a permitted server-side or scheduled process; never call the Horizons API directly from the public browser.
+- Add parent-relative ephemerides and pages for major moons after the planetary snapshot format is validated.
+- Replace the schematic marker positions only when a complete, time-stamped, frame-consistent ephemeris dataset is available.
+
