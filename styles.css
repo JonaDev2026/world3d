@@ -334,3 +334,21 @@ input { background: var(--input-bg); }
   .solar-detail-description { min-height: 0; }
   .solar-facts { margin-top: auto; }
 }
+
+
+/* Responsive browser maintenance panel */
+.maintenance-panel { margin-top: 18px; }
+.maintenance-panel .section-heading { align-items: flex-start; }
+.maintenance-panel .section-heading .muted { max-width: 760px; margin: 9px 0 0; font-size: 12px; }
+.maintenance-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.maintenance-action { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-raised); }
+.maintenance-action h3 { margin: 0 0 6px; }
+.maintenance-action p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.secondary-button, .danger-button { flex: 0 0 auto; min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 11px; font-weight: 650; cursor: pointer; }
+.secondary-button:hover { border-color: var(--accent); }
+.danger-button { border-color: #e58e8e80; color: var(--danger); }
+.danger-button:hover { background: #e58e8e14; }
+.secondary-button:disabled, .danger-button:disabled { opacity: .55; cursor: wait; }
+.maintenance-feedback { margin: 13px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.maintenance-feedback.is-error { color: var(--danger); }
+@media (max-width: 760px) { .maintenance-grid { grid-template-columns: 1fr; } .maintenance-action { align-items: flex-start; flex-direction: column; } .secondary-button, .danger-button { width: 100%; } }
