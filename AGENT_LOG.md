@@ -109,3 +109,35 @@ This file is a chronological, evidence-based record of the repository's developm
 - Perform real-browser checks for Worker startup, IndexedDB persistence, offline catch-up and multi-tab lease behavior.
 - Continue the planned procedural planet, evolving geographic map, deeper technology/research systems, local agent intelligence and professional multi-tab dashboard.
 - Update this log after every meaningful implementation or verification run, recording actual outcomes rather than intended work.
+
+
+### 2026-12-16 — Dashboard navigation, accessible map controls and system themes
+
+**Objective**
+- Begin the requested professional front-end revision of `index.html` without presenting planned planetary geography as an existing feature.
+
+**Work performed**
+- Reworked the application header into a clearer World3D identity and observation-dashboard title.
+- Added section navigation for Overview, Map, Settlements, Diplomacy, Chronology and Model, reusing existing simulation panels rather than inventing unsupported data.
+- Added interactive zoom, reset and pointer-drag controls to the existing settlement-coordinate map.
+- Clarified in the map caption that the current map is a relative settlement view and that physical planetary geography is still under development.
+- Added a responsive visual layer with a complete system-preference Light palette and refined Dark palette, focus states, reduced-motion handling and mobile navigation.
+
+**Files changed**
+- `index.html`
+- `styles.css`
+- `app.js`
+
+**Verification**
+- Reviewed the current source and existing rendering/data flow before editing.
+- Confirmed the repository's official test command is `npm test`.
+- Automated tests and real-browser checks were not run in this execution environment; the new navigation, pointer interactions and theme rendering therefore remain unverified at runtime.
+- The map still visualizes only the real settlement coordinates and currently modeled trade/conflict overlays. No fictional continents, terrain or biome data were added.
+
+**Git**
+- Changes committed to `main` only after the remote content and blob revisions were fetched. Commit SHA is recorded by the GitHub update response.
+
+**Outstanding work**
+- Run the full test suite and browser checks at desktop/mobile sizes under both system color schemes.
+- Validate pointer/touch map interactions and ensure map labels remain legible at all zoom levels.
+- Continue toward deterministic physical geography only when it is implemented in the simulation model and can be represented from actual world data.
