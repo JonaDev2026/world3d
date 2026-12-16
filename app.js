@@ -1,4 +1,5 @@
 import { DAY_DURATION_MS, accumulateElapsed, calculateCatchUp } from "./simulation/clock.mjs";
+import { initializeSolarObservatory } from "./simulation/solar-observatory.mjs";
 import { acquireWorldLease, openWorldDatabase, readWorldCheckpoint, releaseWorldLease, renewWorldLease, writeWorldCheckpoint } from "./simulation/browser-store.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -545,6 +546,7 @@ async function initialize() {
 
 initializeViewNavigation();
 initializeMapControls();
+initializeSolarObservatory();
 
 $("setup-form").addEventListener("submit", (event) => {
   event.preventDefault();
