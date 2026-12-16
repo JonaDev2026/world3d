@@ -544,9 +544,89 @@ async function initialize() {
   }
 }
 
+
+/* Maintenance tools: destructive operations are explicit and lease-protected. */
+function maintenanceFeedback(message, isError = false) {
+  const output = $("maintenance-feedback");
+  if (!output) return;
+  output.textContent = message;
+  output.classList.toggle("is-error", isError);
+}
+function refreshApplication() {
+  const url = new URL(window.location.href);
+  url.searchParams.set("world3d-refresh", String(Date.now()));
+  window.location.replace(url.toString());
+}
+async function clearTemporarySiteCache() {
+  let cacheCount = 0;
+  let workerCount = 0;
+  if ("caches" in globalThis) {
+    const keys = await caches.keys();
+    const owned = keys.filter((key) => /world3d/i.test(key));
+    const results = await Promise.all(owned.map((key) => caches.delete(key)));
+    cacheCount = results.filter(Boolean).length;
+  }
+  if (navigator.serviceWorker?.getRegistrations) {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    const owned = registrations.filter((registration) =>
+      [registration.active, registration.waiting, registration.installing]
+        .some((item) => item && new URL(item.scriptURL).origin === location.origin));
+    const results = await Promise.all(owned.map((registration) => registration.unregister()));
+    workerCount = results.filter(Boolean).length;
+  }
+  return { cacheCount, workerCount };
+}
+function resetInterfaceState() {
+  mapScale = 1; mapOffsetX = 0; mapOffsetY = 0; mapPointer = null;
+  applyMapTransform();
+  setActiveView("overview");
+  refreshApplication();
+}
+async function resetCivilizationDatabase() {
+  if (!globalThis.indexedDB) throw new Error("IndexedDB non è disponibile.");
+  if (!database || !leaseHeld || !leaseOwner) throw new Error("Reset non consentito: questa scheda non possiede il blocco esclusivo. Chiudi le altre schede e riprova.");
+  if (saving || snapshotContext) throw new Error("È in corso un salvataggio. Attendi qualche secondo e riprova.");
+  const confirmed = window.confirm("RESET SIMULAZIONE DI CIVILTÀ\n\nVerrà eliminato il checkpoint locale world3d-civilization di questo browser. Non sarà possibile recuperarlo. I dati astronomici, il codice e i dati pubblicati non verranno toccati.\n\nContinuare?");
+  if (!confirmed) return;
+  for (const id of [timerId, saveTimerId, leaseTimerId]) if (id !== null) clearInterval(id);
+  if (worker) worker.terminate();
+  worker = null; workerReady = false;
+  const released = await releaseWorldLease(database, leaseOwner);
+  if (!released) throw new Error("Il blocco esclusivo non è più valido. Nessun dato è stato eliminato.");
+  leaseHeld = false;
+  database.close(); database = null;
+  await new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase("world3d-civilization");
+    request.onsuccess = resolve;
+    request.onerror = () => reject(request.error ?? new Error("Eliminazione del database non riuscita."));
+    request.onblocked = () => reject(new Error("Un'altra scheda sta usando il database. Chiudila e riprova; i dati non sono stati eliminati."));
+  });
+  maintenanceFeedback("Checkpoint locale eliminato. Ricaricamento per creare una nuova simulazione.");
+  window.setTimeout(refreshApplication, 300);
+}
+function initializeMaintenanceControls() {
+  $("maintenance-refresh")?.addEventListener("click", refreshApplication);
+  $("maintenance-cache")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget; button.disabled = true;
+    try {
+      const result = await clearTemporarySiteCache();
+      maintenanceFeedback(`Cache rimosse: ${result.cacheCount}; service worker rimossi: ${result.workerCount}. IndexedDB e dati scientifici conservati.`);
+    } catch (error) { maintenanceFeedback(`Pulizia non completata: ${error.message}`, true); }
+    finally { button.disabled = false; }
+  });
+  $("maintenance-ui-reset")?.addEventListener("click", resetInterfaceState);
+  $("maintenance-world-reset")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget; button.disabled = true;
+    try { await resetCivilizationDatabase(); }
+    catch (error) { maintenanceFeedback(error.message, true); }
+    finally { button.disabled = false; }
+  });
+}
+
 initializeViewNavigation();
 initializeMapControls();
 initializeSolarObservatory();
+initializeMaintenanceControls();
 
 $("setup-form").addEventListener("submit", (event) => {
   event.preventDefault();
