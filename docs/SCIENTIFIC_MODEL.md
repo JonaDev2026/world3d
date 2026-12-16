@@ -75,6 +75,25 @@ The astronomy foundation should be checked against analytical limits and indepen
 
 Passing software tests establishes that code behaves as specified; it does not establish that the scientific model accurately represents nature. Calibration, independent comparison and uncertainty analysis are separate requirements.
 
+## Public Solar System observatory — first interface milestone
+
+The main page now contains an interactive, responsive heliocentric diagram and selectable reference cards for the Sun, Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune and Pluto. The interface reuses the approximate orbital catalogue above for semimajor-axis, eccentricity and sidereal-period facts.
+
+**Important scientific limitation:** this first map is a visual scaffold, not a live ephemeris. Its marker phases are fixed illustrative values, all periapsis directions are aligned for diagram clarity, and radial spacing is logarithmic. The graphic is not to scale and must not be used to infer current positions, conjunctions, distances or gravitational configurations. The interface labels this limitation directly.
+
+### Path to synchronized positions
+
+The intended reference source for precise Solar System state vectors is NASA/JPL Horizons. Its API can return Cartesian position and velocity vectors with a defined center, reference plane, coordinate system and epoch. Every published state must retain the epoch, time scale, origin, reference frame, units, retrieval time, source/API version and target identifiers.
+
+The Horizons API documentation explicitly states that its APIs must not be embedded directly in websites under NASA's CORS policy. Therefore, the public browser must not call Horizons directly. The compliant GitHub Pages phase should consume versioned ephemeris snapshots generated outside the visitor's browser (for example by an authorized scheduled cloud process). A future dedicated server can provide a controlled server-side refresh path. Until that pipeline exists, the map remains explicitly schematic.
+
+References:
+- [NASA/JPL Horizons API documentation](https://ssd-api.jpl.nasa.gov/doc/horizons.html)
+- [NASA/JPL API documentation and usage policy](https://ssd-api.jpl.nasa.gov/doc/index.php)
+- [JPL Horizons system manual](https://ssd.jpl.nasa.gov/horizons/manual.html)
+
+The current interface includes the Sun and major planets only. Major moons (including Earth's Moon, Europa, Titan and Enceladus) require their own parent-relative ephemerides and will be added only with documented reference frames and synchronized epochs.
+
 ## Explicit non-goals and current gaps
 
 The current repository does **not** yet implement:
