@@ -141,3 +141,45 @@ This file is a chronological, evidence-based record of the repository's developm
 - Run the full test suite and browser checks at desktop/mobile sizes under both system color schemes.
 - Validate pointer/touch map interactions and ensure map labels remain legible at all zoom levels.
 - Continue toward deterministic physical geography only when it is implemented in the simulation model and can be represented from actual world data.
+
+
+### 2026-12-16 — First planetary astronomy implementation
+
+**Objective**
+- Turn the expanded planetary-science direction into a concrete, testable code foundation without pretending that the repository already contains a complete planetary, climate or life simulator.
+
+**Work performed**
+- Added `simulation/astronomy.mjs` with an approximate Solar System reference catalogue (Mercury through Neptune and Pluto), a numerical Kepler-equation solver for bound elliptical orbits, orbital distance from a caller-supplied mean anomaly, inverse-square stellar irradiance and an idealized effective radiating-temperature calculation.
+- Kept the orbital phase explicit. The module does not invent a shared epoch or claim to be a precision ephemeris.
+- Documented units, assumptions, evidence classes, validation requirements and unimplemented research layers in `docs/SCIENTIFIC_MODEL.md`.
+- Updated `README.md` to distinguish the new isolated astronomy foundation from the still-unimplemented coupled planetary, climate, prebiotic chemistry and biological systems.
+- Added `simulation/tests/astronomy.test.mjs` covering catalogue integrity, Kepler equation residuals, circular and elliptical orbit limits, inverse-square irradiance, radiative-temperature behavior and invalid inputs.
+- A preliminary landscape search found at least one existing related planetary-life sandbox, [Habitat Sim](https://github.com/matt-bat/habitat-sim). World3D must not claim that planetary habitability and evolution sandboxes are unprecedented. Its intended differentiator is the eventual reproducible coupling of star/system dynamics, planetary environments, biospheres and civilizations across multiple worlds, with causal histories and scenario branching. That differentiator is a direction, not a completed capability.
+
+**Files changed**
+- `simulation/astronomy.mjs` — added.
+- `simulation/tests/astronomy.test.mjs` — added.
+- `docs/SCIENTIFIC_MODEL.md` — added.
+- `README.md` — updated.
+
+**Verification**
+- Reviewed the module, assumptions, data provenance and added test cases.
+- `npm test` was **not run** in this execution. The new tests are committed but their execution result is unknown.
+- No browser integration or UI integration was performed.
+- The astronomy module is currently isolated and is not yet connected to the existing civilization engine.
+- The orbital catalogue uses approximate mean heliocentric distances as semimajor-axis approximations and reference eccentricities/periods from NASA/NSSDC. It is not a high-precision ephemeris.
+- Effective radiating temperature is a simplified blackbody estimate, not a surface-temperature or habitability prediction.
+
+**Git**
+- `124ff6d` — Add deterministic Kepler orbit and stellar forcing foundation.
+- `889f046` — Test Kepler orbits and planetary stellar forcing.
+- `c376906` — Normalize true anomaly to a positive angular range.
+- `3ee478d` — Document planetary and life-science model foundations.
+- `4615319` — Document astronomy foundation and expanded scientific roadmap.
+
+**Outstanding work**
+- Run the full `npm test` suite in a Node.js checkout and correct any failures before further integration.
+- Add independent numerical cross-checks against trusted orbital reference calculations.
+- Design and test the shared planetary-system state and data contracts before coupling astronomy to climate, geography or civilization.
+- Add real Solar System ephemeris/epoch handling only from an authoritative source; do not infer synchronized phases from the simplified catalogue.
+- Continue with one validated vertical slice at a time: planetary energy balance, then environmental state, then ecological hypotheses, then civilization coupling.
