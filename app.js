@@ -54,6 +54,11 @@ let snapshotContext = null;
 let timerId = null;
 let saveTimerId = null;
 let failed = false;
+let activeView = "overview";
+let mapScale = 1;
+let mapOffsetX = 0;
+let mapOffsetY = 0;
+let mapPointer = null;
 
 function formatNumber(value) {
   return numberFormat.format(value ?? 0);
@@ -108,6 +113,74 @@ function renderCapabilities(capabilities) {
   ).join("");
 }
 
+function applyMapTransform() {
+  const svg = $("world-map");
+  if (!svg) return;
+  svg.style.transform = `translate(${mapOffsetX}px, ${mapOffsetY}px) scale(${mapScale})`;
+}
+
+function setMapZoom(nextScale) {
+  mapScale = Math.max(1, Math.min(4, nextScale));
+  if (mapScale === 1) { mapOffsetX = 0; mapOffsetY = 0; }
+  applyMapTransform();
+}
+
+function initializeMapControls() {
+  const frame = $("map-frame");
+  if (!frame || frame.dataset.interactive === "true") return;
+  frame.dataset.interactive = "true";
+  $("map-zoom-in")?.addEventListener("click", () => setMapZoom(mapScale * 1.25));
+  $("map-zoom-out")?.addEventListener("click", () => setMapZoom(mapScale / 1.25));
+  $("map-zoom-reset")?.addEventListener("click", () => setMapZoom(1));
+  frame.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    setMapZoom(mapScale * (event.deltaY < 0 ? 1.12 : 1 / 1.12));
+  }, { passive: false });
+  frame.addEventListener("pointerdown", (event) => {
+    if (event.target.closest("button")) return;
+    mapPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, originX: mapOffsetX, originY: mapOffsetY };
+    frame.classList.add("is-dragging");
+    frame.setPointerCapture(event.pointerId);
+  });
+  frame.addEventListener("pointermove", (event) => {
+    if (!mapPointer || mapPointer.id !== event.pointerId) return;
+    mapOffsetX = mapPointer.originX + event.clientX - mapPointer.x;
+    mapOffsetY = mapPointer.originY + event.clientY - mapPointer.y;
+    applyMapTransform();
+  });
+  const endDrag = (event) => {
+    if (!mapPointer || (event && mapPointer.id !== event.pointerId)) return;
+    mapPointer = null;
+    frame.classList.remove("is-dragging");
+  };
+  frame.addEventListener("pointerup", endDrag);
+  frame.addEventListener("pointercancel", endDrag);
+  frame.addEventListener("lostpointercapture", endDrag);
+}
+
+function setActiveView(view) {
+  const allowed = new Set(["overview", "map", "society", "relations", "history", "model"]);
+  activeView = allowed.has(view) ? view : "overview";
+  document.querySelectorAll("[data-view-target]").forEach((button) => {
+    const selected = button.dataset.viewTarget === activeView;
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  document.querySelectorAll("[data-view-section]").forEach((section) => {
+    section.hidden = activeView !== "overview" && section.dataset.viewSection !== activeView;
+  });
+  $("stats-grid").hidden = activeView !== "overview";
+  $("main-grid").dataset.activeView = activeView;
+  if (activeView === "map") applyMapTransform();
+}
+
+function initializeViewNavigation() {
+  document.querySelectorAll("[data-view-target]").forEach((button) => {
+    button.addEventListener("click", () => setActiveView(button.dataset.viewTarget));
+  });
+  setActiveView("overview");
+}
+
 function renderMap(view) {
   const svg = $("world-map");
   svg.classList.add("world-map");
@@ -154,6 +227,7 @@ function renderMap(view) {
     svg.append(group);
   }
   $("map-count").textContent = String(view.settlements.length);
+  applyMapTransform();
 }
 function renderSettlements(view) {
   const root = $("settlement-list");
@@ -371,6 +445,8 @@ function startWorker(message) {
       if (recoveredDays > 0) offlineState = "Verificato in questa sessione";
       render(data.view);
       $("setup-panel").hidden = true;
+      initializeViewNavigation();
+      initializeMapControls();
       $("simulation-panel").hidden = false;
       setStatus("Simulazione attiva");
       const startupElapsed = Math.max(0, performance.now() - bootClock);
@@ -464,6 +540,9 @@ async function initialize() {
     stopWithError(`Il checkpoint esistente non può essere recuperato. Non è stato sovrascritto: ${error.message}`);
   }
 }
+
+initializeViewNavigation();
+initializeMapControls();
 
 $("setup-form").addEventListener("submit", (event) => {
   event.preventDefault();
