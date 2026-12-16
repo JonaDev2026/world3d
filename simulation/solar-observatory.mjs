@@ -1,4 +1,4 @@
-import { ASTRONOMICAL_UNIT_KM, SOLAR_SYSTEM_BODIES } from "./astronomy.mjs";
+import { SOLAR_SYSTEM_BODIES } from "./astronomy.mjs";
 
 const PHASES = Object.freeze({
   mercury: 2.45,
@@ -103,8 +103,7 @@ export function renderSolarSystemMap(selectedId = "earth") {
     return `<circle class="star-point" cx="${x}" cy="${y}" r="${radius}" opacity="${opacity.toFixed(2)}"></circle>`;
   }).join("");
   const bodies = OBSERVATORY_BODIES.map((body) => bodyMarkup(body, selectedId)).join("");
-  return `<svg class="solar-system-map" viewBox="0 0 1000 620" role="group" aria-label="Schema illustrativo delle orbite del Sistema Solare">
-    <defs>
+  return `<defs>
       <radialGradient id="space-glow"><stop offset="0" stop-color="#17334a" stop-opacity=".7"></stop><stop offset="1" stop-color="#09121d" stop-opacity="0"></stop></radialGradient>
       <radialGradient id="sun-gradient"><stop offset="0" stop-color="#fff5c4"></stop><stop offset=".55" stop-color="#ffc56b"></stop><stop offset="1" stop-color="#f18b42"></stop></radialGradient>
     </defs>
@@ -115,8 +114,7 @@ export function renderSolarSystemMap(selectedId = "earth") {
       ${bodies}
     </g>
     <text class="map-axis-label" x="22" y="592">SCHEMA ORBITALE · SPAZIATURA RADIALE LOGARITMICA</text>
-    <text class="map-axis-label map-axis-label--right" x="978" y="592" text-anchor="end">NON IN SCALA</text>
-  </svg>`;
+    <text class="map-axis-label map-axis-label--right" x="978" y="592" text-anchor="end">NON IN SCALA</text>`;
 }
 
 export function getObservatoryBody(id) {
