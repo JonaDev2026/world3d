@@ -176,9 +176,11 @@ function setActiveView(view) {
 
 function initializeViewNavigation() {
   document.querySelectorAll("[data-view-target]").forEach((button) => {
+    if (button.dataset.viewBound === "true") return;
+    button.dataset.viewBound = "true";
     button.addEventListener("click", () => setActiveView(button.dataset.viewTarget));
   });
-  setActiveView("overview");
+  setActiveView(activeView);
 }
 
 function renderMap(view) {
