@@ -1,0 +1,111 @@
+# World3D Agent Log
+
+This file is a chronological, evidence-based record of the repository's development. Historical entries below were reconstructed from the Git commit history available on 16 December 2026. They describe repository changes, not verified identities of the people or automated agents that performed them.
+
+## Historical reconstruction
+
+### 2026-11-13 — Initial 3D world prototype
+
+- The earliest available history contains the `WORLD 0.1 playable voxel exploration` prototype.
+- Subsequent commits describe a transition from a small empty 300 km² plane toward a broader world structure, terrain and early civilization/world-simulation experiments.
+- This is the earliest phase visible in the available Git history. The commit metadata alone does not establish who actually authored or executed each change.
+
+### 2026-11-13 to 2026-11-14 — World and map experiments
+
+- The history records experiments with procedural terrain, a globe, terrestrial-map presentation and MapLibre-related work.
+- A later commit explicitly records removing the procedural globe and returning to a terrestrial map.
+- These commits document exploratory directions; they do not prove that a complete planet model survived into the current application.
+
+### 2026-11-15 — Editor rebuild and application restoration
+
+- A large sequence of commits rebuilt and refined a 3D editor experience, including object transforms, materials, imported assets, fonts, translations and desktop-interface experiments.
+- The history also records a native Python/Qt desktop-app direction.
+- Later commits on the same date explicitly restore the original browser application, JavaScript editor, documentation and locale resources.
+- These editor experiments are historical repository phases, not the current civilization simulation architecture.
+
+### 2026-11-16 to 2026-11-20 — Earlier civilization prototype and removal phase
+
+- The history records an earlier civilization simulation implementation, browser dashboard, Worker controls, persistence work, deterministic simulation tests and related features.
+- Work in this phase included family, demographic, culture and historical-simulation behavior, as well as browser storage and test coverage.
+- On 20 November, a sequence of commits explicitly removed the earlier `civilization/` implementation, related application files and the then-existing workflow. Other experimental desktop/editor assets were also removed.
+- The removal is part of the repository history and should not be confused with the current simulation's present file layout.
+
+### 2026-11-22 — Current deterministic simulation core
+
+- Commit `d045e41` — **Add deterministic civilization simulation core** — marks the start of the current core-engine phase in the available history.
+- The project moved toward a deterministic, browser-based historical simulation rather than a 3D editor or mission-based game.
+- Commit messages and the current source tree show a modular engine, tests and a browser-facing application.
+
+### 2026-11-23 to 2026-11-25 — Health, culture and family systems
+
+- The history records an epidemic/outbreak lifecycle, disease-state handling and snapshot migrations.
+- Emergent culture, cultural/religious affiliation changes, family guardianship and kinship rules were added and tested.
+- These systems are declared at basic or limited scope in the current engine; they should not be presented as complete social-science models.
+
+### 2026-11-26 to 2026-11-28 — Law, succession, migration and trade
+
+- Commits record council-enacted inheritance and succession rules, family/settlement migration and deterministic trade between settlements.
+- Justice-related commits explicitly distinguish implemented areas from unimplemented domains.
+- Test stabilization and save-schema migration work accompanied these changes.
+
+### 2026-11-29 — Worker runtime, persistence and geopolitics
+
+- The history records a deterministic simulation clock, IndexedDB checkpoints, an exclusive world lease and a dedicated simulation Worker.
+- A manual browser persistence smoke-test page and automated tests for checkpointing and offline recovery were added.
+- Diplomacy, warfare, treaties, territorial control and cultural diffusion were integrated into the simulation and represented in the dashboard.
+- Trade and geopolitical systems were tested and their declared capabilities refined.
+
+### 2026-11-30 to 2026-12-03 — Justice, institutions and social systems
+
+- Basic criminal justice and civil contracts/arbitration were integrated and connected to the annual simulation.
+- The interface gained basic justice indicators and contract/dispute statistics.
+- Council elections, succession, treaty expiry and territorial/geopolitical invariants received implementation and regression-test work.
+- These features remain explicitly basic or partial where indicated by the engine's capability declarations.
+
+### 2026-12-04 to 2026-12-15 — Persistence, clock and recovery hardening
+
+- The commit history shows repeated hardening of checkpoint ownership, lease expiry/renewal, timestamp validation, elapsed-time overflow handling and offline catch-up safety.
+- Calendar conversion for distant dates was optimized.
+- Worker recovery was hardened so an invalid recovery interval does not replace an already loaded world.
+- Latest historical code commit reviewed for this reconstruction: `653e144` — **Test invalid worker recovery preserves loaded world** (15 December 2026).
+
+### Historical attribution note
+
+- The commit records reviewed identify the GitHub account as `JonaDev2026` and the Git author/committer label as `xvb-lab`.
+- Git author and committer fields are metadata; they do **not** establish which person, coding agent, automation, machine or client actually produced a commit.
+- The historical log therefore attributes changes to repository commits and dates, not to a presumed agent identity.
+- This reconstruction is based on the commit messages and available repository history. Commit messages are useful evidence of intent, but do not by themselves prove that a feature works. Current implementation and test status must be checked independently.
+
+## Agent execution log
+
+### 2026-12-16 — Documentation baseline created
+
+**Objective**
+- Add the requested English project overview and a durable agent-development journal.
+
+**Work performed**
+- Reviewed the current repository root and confirmed that neither `README.md` nor `AGENT_LOG.md` existed on `main` before this documentation change.
+- Reviewed the current package manifest, browser entry page, simulation engine, clock, Worker and IndexedDB storage modules.
+- Reviewed the available paginated Git commit history and reconstructed the historical phases above.
+- Created `README.md` with the project vision, current code-level scope, architecture, local run instructions, test command, persistence model, limitations and roadmap.
+- Created this `AGENT_LOG.md` with a separate historical reconstruction and a dated record of the documentation work.
+
+**Files changed**
+- `README.md` — added.
+- `AGENT_LOG.md` — added.
+
+**Verification**
+- Repository contents and source files were fetched successfully from `JonaDev2026/world3d`, branch `main`.
+- No automated tests were run as part of this documentation-only change.
+- No browser verification was performed as part of this documentation-only change.
+- The README deliberately distinguishes current code-level capabilities from planned planet generation, advanced technology, autonomous learning agents and the future multi-tab interface.
+
+**Git**
+- README commit: `9655974` — Add project README and current implementation guide.
+- The agent log is being created in the following documentation commit.
+
+**Outstanding work**
+- Execute `npm test` in an environment with the repository available.
+- Perform real-browser checks for Worker startup, IndexedDB persistence, offline catch-up and multi-tab lease behavior.
+- Continue the planned procedural planet, evolving geographic map, deeper technology/research systems, local agent intelligence and professional multi-tab dashboard.
+- Update this log after every meaningful implementation or verification run, recording actual outcomes rather than intended work.
