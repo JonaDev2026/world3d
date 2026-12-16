@@ -568,9 +568,12 @@ async function clearTemporarySiteCache() {
   }
   if (navigator.serviceWorker?.getRegistrations) {
     const registrations = await navigator.serviceWorker.getRegistrations();
-    const owned = registrations.filter((registration) =>
-      [registration.active, registration.waiting, registration.installing]
-        .some((item) => item && new URL(item.scriptURL).origin === location.origin));
+    const pageUrl = new URL(location.href);
+    const sitePath = pageUrl.pathname.endsWith("/") ? pageUrl.pathname : pageUrl.pathname.slice(0, pageUrl.pathname.lastIndexOf("/") + 1);
+    const owned = registrations.filter((registration) => {
+      const scope = new URL(registration.scope);
+      return scope.origin === location.origin && scope.pathname.startsWith(sitePath);
+    });
     const results = await Promise.all(owned.map((registration) => registration.unregister()));
     workerCount = results.filter(Boolean).length;
   }
