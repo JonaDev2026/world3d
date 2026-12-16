@@ -135,7 +135,7 @@ This file is a chronological, evidence-based record of the repository's developm
 - The map still visualizes only the real settlement coordinates and currently modeled trade/conflict overlays. No fictional continents, terrain or biome data were added.
 
 **Git**
-- Changes committed to `main` only after the remote content and blob revisions were fetched. Commit SHA is recorded by the GitHub update response.
+- Changes committed directly to `main` in the following sequence: `58c19a0` (HTML structure), `537fab8` (responsive themes and styling), `40a91ff` (navigation and map interactions), and `db2ba50` (main-grid navigation wiring). `5fec2b0` records this work in the agent log.
 
 **Outstanding work**
 - Run the full test suite and browser checks at desktop/mobile sizes under both system color schemes.
