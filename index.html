@@ -16,18 +16,78 @@
       <span><span class="brand-name">WORLD3D</span><span class="brand-caption">CIVILIZATION SIMULATION</span></span>
     </a>
     <div class="topbar-title">
-      <p class="eyebrow">AN AGENT-BASED WORLD MODEL</p>
-      <h1>Osservatorio della civiltà</h1>
-      <p class="subtitle">Un mondo autonomo, una storia che emerge dalle interazioni.</p>
+      <p class="eyebrow">WORLD3D · PLANETARY SYSTEM OBSERVATORY</p>
+      <h1>Osservatorio del Sistema Solare</h1>
+      <p class="subtitle">Esplora i corpi celesti e le relazioni fisiche che collegano il nostro sistema planetario.</p>
     </div>
     <div class="runtime-state" aria-live="polite">
       <span class="state-dot" id="state-dot"></span>
-      <span id="status-text">Inizializzazione</span>
+      <span>Motore civiltà · </span><span id="status-text">Inizializzazione</span>
     </div>
   </header>
 
   <main class="page-shell">
-    <section class="setup-panel panel" id="setup-panel" hidden>
+    
+    <section class="solar-observatory panel" id="solar-observatory" aria-labelledby="solar-heading">
+      <div class="solar-heading">
+        <div>
+          <p class="eyebrow">MAPPA STELLARE WORLD3D</p>
+          <h2 id="solar-heading">Sistema Solare</h2>
+          <p class="muted">Un unico sistema planetario da esplorare, con dati fisici e relazioni tra i corpi celesti.</p>
+        </div>
+        <span class="ephemeris-state"><span class="state-dot"></span> Effemeridi reali in integrazione</span>
+      </div>
+
+      <nav class="solar-body-nav" aria-label="Seleziona un corpo del Sistema Solare">
+        <button type="button" data-solar-body="sun" aria-pressed="false">Sole</button>
+        <button type="button" data-solar-body="mercury" aria-pressed="false">Mercurio</button>
+        <button type="button" data-solar-body="venus" aria-pressed="false">Venere</button>
+        <button type="button" data-solar-body="earth" aria-pressed="true">Terra</button>
+        <button type="button" data-solar-body="mars" aria-pressed="false">Marte</button>
+        <button type="button" data-solar-body="jupiter" aria-pressed="false">Giove</button>
+        <button type="button" data-solar-body="saturn" aria-pressed="false">Saturno</button>
+        <button type="button" data-solar-body="uranus" aria-pressed="false">Urano</button>
+        <button type="button" data-solar-body="neptune" aria-pressed="false">Nettuno</button>
+        <button type="button" data-solar-body="pluto" aria-pressed="false">Plutone</button>
+      </nav>
+
+      <div class="solar-layout">
+        <div class="solar-map-column">
+          <div class="solar-map-toolbar">
+            <span>VISTA ELLIOCENTRICA · ORBITE SCHEMATICHE</span>
+            <div class="map-controls" aria-label="Controlli della mappa stellare">
+              <button type="button" id="solar-zoom-out" aria-label="Riduci zoom">−</button>
+              <button type="button" id="solar-zoom-reset">Reimposta</button>
+              <button type="button" id="solar-zoom-in" aria-label="Aumenta zoom">+</button>
+            </div>
+          </div>
+          <div class="solar-map-frame">
+            <svg id="solar-system-map" viewBox="0 0 1000 620" role="group" aria-label="Mappa schematica del Sistema Solare"></svg>
+          </div>
+          <p class="solar-map-disclaimer">Questa prima mappa è una rappresentazione grafica: distanze radiali compresse e posizioni dei pianeti illustrative, non coordinate attuali. Non è ancora una carta di effemeridi. Le orbite e i parametri mostrati sono una base di lavoro; la sincronizzazione delle posizioni reali sarà aggiunta usando dati astronomici verificabili.</p>
+        </div>
+
+        <aside class="solar-body-details" id="solar-body-details" aria-live="polite">
+          <p class="eyebrow">CORPO SELEZIONATO</p>
+          <div class="solar-detail-title">
+            <div>
+              <h3 data-solar-detail-name>Terra</h3>
+              <span data-solar-detail-kind>Pianeta</span>
+            </div>
+            <span class="solar-detail-orb" aria-hidden="true"></span>
+          </div>
+          <p class="solar-detail-description" data-solar-detail-description>Il nostro pianeta: oceani di acqua liquida in superficie e l'unica biosfera conosciuta.</p>
+          <div class="solar-facts">
+            <div><span>Semiasse maggiore</span><strong data-solar-detail-distance>1 UA</strong></div>
+            <div><span>Periodo orbitale</span><strong data-solar-detail-period>365,2 giorni</strong></div>
+            <div><span>Eccentricità</span><strong data-solar-detail-eccentricity>0,017</strong></div>
+          </div>
+          <p class="solar-detail-footnote">Parametri orbitali di riferimento approssimati. Le lune e i sistemi satellitari saranno introdotti con le rispettive effemeridi e modelli.</p>
+        </aside>
+      </div>
+    </section>
+
+<section class="setup-panel panel" id="setup-panel" hidden>
       <div class="section-heading">
         <div>
           <p class="eyebrow">CONDIZIONI INIZIALI</p>
@@ -62,7 +122,7 @@
 
       <nav class="view-nav" aria-label="Sezioni della simulazione">
         <button class="view-tab is-active" type="button" data-view-target="overview" aria-pressed="true">Panoramica</button>
-        <button class="view-tab" type="button" data-view-target="map" aria-pressed="false">Mappa</button>
+        <button class="view-tab" type="button" data-view-target="map" aria-pressed="false">Mappa insediamenti</button>
         <button class="view-tab" type="button" data-view-target="society" aria-pressed="false">Insediamenti</button>
         <button class="view-tab" type="button" data-view-target="relations" aria-pressed="false">Diplomazia</button>
         <button class="view-tab" type="button" data-view-target="history" aria-pressed="false">Cronologia</button>
