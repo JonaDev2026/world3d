@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Scientific scope, methods, evidence classes and limitations of the World3D Solar System observatory.">
+  <meta name="color-scheme" content="light dark">
+  <title>World3D — Scientific framework</title>
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .research-page { max-width: 1040px; margin: 0 auto; padding: 34px 22px 72px; }
+    .research-nav { display:flex; flex-wrap:wrap; gap:18px; margin-bottom:34px; font-size:14px; }
+    .research-nav a { color:var(--accent-strong); }
+    .article-kicker { color:var(--accent); font-size:14px; font-weight:750; letter-spacing:.14em; }
+    .research-page h1 { max-width:850px; margin:14px 0; font-size:clamp(30px,5vw,48px); line-height:1.12; letter-spacing:-.035em; }
+    .article-deck { max-width:800px; color:var(--muted); font-size:18px; line-height:1.6; }
+    .article-meta { padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); color:var(--muted); font-size:14px; }
+    .article-section { padding-top:28px; }
+    .article-section h2 { margin-bottom:14px; font-size:24px; }
+    .article-section p, .article-section li { max-width:78ch; font-size:16px; line-height:1.75; }
+    .article-section ul { padding-left:24px; }
+    .research-callout { margin:20px 0; padding:18px 20px; border-left:3px solid var(--warning); background:var(--surface-raised); }
+    .research-callout p { margin:0; }
+    .status-table { width:100%; border-collapse:collapse; margin:18px 0; font-size:14px; }
+    .status-table th,.status-table td { padding:12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    .status-table th { color:var(--muted); font-weight:700; }
+    .references a { overflow-wrap:anywhere; }
+    .research-footer { margin-top:42px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+    @media(max-width:600px){.research-page{padding-inline:16px}.status-table{display:block;overflow-x:auto}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-lockup" href="./" aria-label="World3D observatory home">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span><span class="brand-name">WORLD3D</span><span class="brand-caption">SOLAR SYSTEM OBSERVATORY</span></span>
+    </a>
+    <div class="topbar-title">
+      <p class="eyebrow">RESEARCH FRAMEWORK</p>
+      <h1>Scientific scope and methodological foundations</h1>
+      <p class="subtitle">A transparent account of the models, evidence classes and limits behind the observatory.</p>
+    </div>
+  </header>
+  <main class="research-page">
+    <nav class="research-nav" aria-label="Project navigation">
+      <a href="./">← Open the observatory</a>
+      <a href="./README.md">Repository and reproducibility</a>
+      <a href="./docs/SCIENTIFIC_MODEL.md">Full model specification</a>
+    </nav>
+    <p class="article-kicker">WORLD3D · SCIENTIFIC PROJECT NOTE</p>
+    <h1>Connecting Solar System dynamics, planetary environments and the history of life</h1>
+    <p class="article-deck">World3D is an experimental software project for exploring how astronomical boundary conditions may connect to planetary processes and, on Earth, environmental and human history. Its central requirement is traceability: observations, approximations, reconstructions and hypothetical scenarios must never be conflated.</p>
+    <p class="article-meta">Project status: early research prototype · Model documentation: <a href="./docs/SCIENTIFIC_MODEL.md">Scientific model specification</a> · Public application: <a href="./">World3D observatory</a></p>
+
+    <section class="article-section">
+      <h2>Abstract</h2>
+      <p>The project aims to provide an interactive, reproducible framework for examining the coupled histories of the Sun, planets, planetary environments and terrestrial civilizations. The repository currently contains an approximate two-body Keplerian orbital module, first-order stellar-flux calculations, an idealized effective-radiating-temperature equation, and a schematic Solar System interface. A separate deterministic agent-based civilization engine is also present. These components are not yet coupled into a validated planetary simulation. No live ephemeris feed, N-body integration, planetary climate model, biosphere model or empirical calibration is currently demonstrated. This note describes the implemented foundation and the evidence required for future integration.</p>
+    </section>
+
+    <section class="article-section">
+      <h2>Research questions and conceptual framework</h2>
+      <p>The long-term research questions concern how stellar output and orbital geometry affect planetary energy input; how rotation, axial tilt, atmospheres, oceans and surface reservoirs mediate those forcings; and how environmental constraints may shape ecological and human systems. These are questions for layered models, not conclusions already established by this software.</p>
+      <p>Each model layer must declare its state variables, units, temporal resolution, spatial resolution, boundary conditions, evidence class and uncertainty. Coupling is permitted only through explicit quantities with compatible units and time frames. A correlation between two histories is not, by itself, evidence of a causal link.</p>
+    </section>
+
+    <section class="article-section">
+      <h2>Orbital mechanics and stellar forcing</h2>
+      <p><code>simulation/astronomy.mjs</code> solves Kepler's equation for bound elliptical two-body orbits. It derives orbital distance from a caller-supplied mean anomaly and calculates inverse-square stellar irradiance relative to a solar reference flux. It does not specify a common epoch, orbital orientation or synchronized phase for the catalogue entries.</p>
+      <p>The effective-radiating-temperature function assumes a spherical body, uniform redistribution of absorbed energy, a supplied Bond albedo, and no greenhouse effect, atmospheric dynamics or internal heat. It is an idealized energy-balance quantity in kelvin, not a forecast of surface temperature or habitability.</p>
+      <div class="research-callout"><p><strong>Position-data warning.</strong> The public diagram is schematic. Its orbital phases are illustrative and its radial spacing is compressed. It must not be interpreted as current planetary positions, a conjunction chart or a physically scaled map.</p></div>
+    </section>
+
+    <section class="article-section">
+      <h2>Earth, climate and civilization</h2>
+      <p>The intended Earth subsystem will distinguish instrumental observations, proxy-based reconstructions, numerical model outputs and counterfactual scenarios. Astronomical forcing may be connected to climate only through documented physical mechanisms and appropriate timescales. Internal variability, volcanic and tectonic processes, ocean-atmosphere dynamics and anthropogenic forcing must remain separately identifiable where represented.</p>
+      <p>The repository's civilization engine models selected demographic, household, resource, settlement, disease, institutional, legal, cultural and geopolitical processes using deterministic local rules. It is an experimental agent-based model, not an observed historical reconstruction. Its outputs must not be described as the uniquely correct account of past societies. A future Earth integration requires geographic and environmental data, explicit calibration, and a documented mapping between observed records and simulated variables.</p>
+    </section>
+
+    <section class="article-section">
+      <h2>Implemented scope and current evidence</h2>
+      <table class="status-table">
+        <thead><tr><th>Component</th><th>Current status</th><th>Interpretation</th></tr></thead>
+        <tbody>
+          <tr><td>Kepler equation solver</td><td>Implemented; tests authored</td><td>Analytical two-body approximation; test execution not confirmed in this environment.</td></tr>
+          <tr><td>Solar reference catalogue</td><td>Approximate parameters</td><td>Mean-distance semimajor-axis approximations; not synchronized ephemerides.</td></tr>
+          <tr><td>Stellar irradiance</td><td>Implemented</td><td>Inverse-square scaling; no coupled atmospheric or surface model.</td></tr>
+          <tr><td>Effective radiating temperature</td><td>Implemented</td><td>Idealized blackbody balance; not surface temperature.</td></tr>
+          <tr><td>Solar System map</td><td>Interactive schematic</td><td>Illustrative phases and logarithmic radial layout.</td></tr>
+          <tr><td>Agent-based civilization</td><td>Separate experimental subsystem</td><td>Not coupled to real Earth environmental datasets.</td></tr>
+          <tr><td>JPL ephemeris snapshots, moons, N-body dynamics, climate and biosphere</td><td>Not implemented</td><td>Research and engineering work remains.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="article-section">
+      <h2>Reproducibility and data provenance</h2>
+      <p>The astronomy routines are deterministic for identical numeric inputs. The civilization engine uses a seeded deterministic random generator and browser-local IndexedDB checkpoints. The public GitHub Pages deployment is static hosting; it is not an always-on computation server. No continuous public data refresh is currently claimed.</p>
+      <p>Any future ephemeris snapshot must publish a common epoch and time scale, origin, reference frame, target identifiers, vector units, retrieval timestamp, source endpoint/version, transformations and uncertainty. Data should be versioned and integrity-checked before browser presentation. The NASA/JPL Horizons service is a candidate source, but no Horizons snapshot pipeline is presently connected.</p>
+    </section>
+
+    <section class="article-section">
+      <h2>Validation, uncertainty and limitations</h2>
+      <p>Existing astronomy tests cover catalogue bounds, Kepler-equation residuals, circular and elliptical orbit limits, inverse-square flux behavior, radiative-temperature monotonicity and invalid inputs. The test files have been added to the repository, but a passing execution result must be established separately. No independent ephemeris cross-validation, parameter calibration, uncertainty ensemble or browser integration test is reported here.</p>
+      <p>Passing software tests would demonstrate conformance to specified code behavior, not scientific validity. Scientific validation requires comparison with independent observations or accepted reference solutions, sensitivity analysis, uncertainty characterization and review of model assumptions.</p>
+    </section>
+
+    <section class="article-section references">
+      <h2>References and authoritative data resources</h2>
+      <ol>
+        <li>NASA/NSSDC. <em>Planetary Fact Sheet</em>. <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/">https://nssdc.gsfc.nasa.gov/planetary/factsheet/</a>. Source of approximate reference planetary parameters used by the current catalogue.</li>
+        <li>NASA/JPL Solar System Dynamics. <em>Horizons System</em> and API documentation. <a href="https://ssd-api.jpl.nasa.gov/doc/horizons.html">https://ssd-api.jpl.nasa.gov/doc/horizons.html</a>. Candidate source for future epoch- and frame-defined ephemerides; not currently connected.</li>
+        <li>NASA Planetary Data System. <a href="https://pds.nasa.gov/">https://pds.nasa.gov/</a>. Authoritative archive for mission-derived planetary data.</li>
+        <li>NOAA National Centers for Environmental Information. <em>Paleoclimatology</em>. <a href="https://www.ncei.noaa.gov/products/paleoclimatology">https://www.ncei.noaa.gov/products/paleoclimatology</a>. Candidate source for terrestrial proxy records and reconstructions.</li>
+      </ol>
+    </section>
+    <footer class="research-footer">World3D is an independent experimental project. This publication-style note does not imply peer review, journal submission, endorsement or scientific validation. Source code and current release history are available in the <a href="https://github.com/JonaDev2026/world3d">GitHub repository</a>.</footer>
+  </main>
+</body>
+</html>
