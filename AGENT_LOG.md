@@ -228,3 +228,37 @@ This file is a chronological, evidence-based record of the repository's developm
 - Routine refresh and cache cleanup do not delete IndexedDB. Destructive reset is limited to the local `world3d-civilization` database, requires this tab's exclusive lease, refuses to proceed during a save, and reports blocked deletion rather than claiming success.
 - Astronomical data and published repository history are outside the reset path.
 - Static source checks passed for all four controls, versioned asset loading, cache cleanup scope, lease protection, explicit reset confirmation and save-in-progress protection. A local clone and runtime test attempt was blocked because this environment could not resolve `github.com`; therefore `node --check`, browser interaction tests and the full `npm test` suite remain unverified. Runtime behavior is not yet certified.
+
+
+### 2026-12-17 — Scientific overview page and ephemeris-status clarification
+
+**Objective**
+- Publish a concise research-style scientific overview and ensure the dashboard does not imply that real-time ephemerides are already being supplied.
+
+**Work performed**
+- Added `science.html`, a responsive scientific project note covering research questions, the implemented Keplerian/stellar-forcing foundation, Earth and civilization scope, evidence classes, reproducibility, validation gaps and authoritative source resources.
+- Linked the page from the dashboard and README.
+- Replaced the ambiguous dashboard status “real ephemerides in integration” with an explicit statement that displayed positions are schematic and no live ephemeris feed is active.
+- Updated the brand caption to identify the Solar System observatory rather than presenting the legacy civilization subsystem as the whole product.
+
+**Files changed**
+- `science.html` — added.
+- `index.html` — navigation and honest ephemeris status.
+- `README.md` — scientific overview link.
+- `AGENT_LOG.md` — this entry.
+
+**Verification**
+- Fetched the current `main` versions of the dashboard, stylesheet, astronomy module, astronomy tests, README and scientific model specification before editing.
+- Reviewed the existing CSS: authored text declarations inspected in the retrieved stylesheet are at least 14 CSS px; Solar System SVG labels are explicitly styled at 14 CSS px. No browser/device emulation was available in this run.
+- Existing astronomy test cases were inspected but not executed. Node.js test execution and real-browser checks remain unverified.
+- The new page uses the existing theme tokens and system `prefers-color-scheme` stylesheet. Its article-specific text is at least 14 CSS px.
+- No ephemeris dataset was fetched or fabricated. The diagram remains explicitly schematic.
+
+**Git**
+- Scientific overview page, dashboard clarification and README link were committed to `main` in the sequence reported by the repository after each write. No workflow or repository setting was changed.
+
+**Limitations and next steps**
+- Execute the complete `npm test` suite in a Node.js checkout.
+- Verify desktop/mobile rendering and both color schemes in a real browser, including SVG label legibility.
+- Implement a versioned, synchronized Horizons snapshot pipeline only through an authorized non-browser process; until then do not display live coordinates.
+- Continue the coupled physical model only after establishing frame/epoch contracts and independent numerical validation.
