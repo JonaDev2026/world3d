@@ -10,6 +10,10 @@ The public observatory is hosted on GitHub Pages. The repository contains the so
 
 > **Project status:** experimental prototype. The main page now includes the first interactive Solar System observatory map and reference cards for the Sun, eight planets and Pluto. Its orbital layout is explicitly schematic: marker phases are illustrative, radial spacing is logarithmic, and it does **not** show current ephemeris positions. The astronomy calculations remain a separate mathematical foundation; high-precision synchronized positions, moons and coupled planetary environments are not yet implemented.
 
+## Scientific overview
+
+Read the [World3D scientific framework](science.html) for the research questions, implemented methods, evidence classes, validation status and current limitations.
+
 ## Vision
 
 World3D is intended to become a public observatory of the real Solar System. The Sun, planets and major moons will have individual pages or tabs, but they will share one synchronized system state. A change in stellar luminosity, orbital geometry or planetary environment should propagate through documented physical dependencies rather than appear as an isolated animation.
