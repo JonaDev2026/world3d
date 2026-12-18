@@ -4,7 +4,7 @@
 
 **Open World3D:** https://jonadev2026.github.io/world3d/
 
-The public observatory is hosted on GitHub Pages. The repository contains the source code and versioned research documentation; the Pages site is the read-only-facing visual entry point for the Solar System map. The older civilization engine remains available as a separate experimental subsystem.
+GitHub Pages serves this static application directly from the repository. It is not an always-on computation server. The older deterministic civilization engine remains available as a separate experimental subsystem.
 
 **World3D is an experimental Solar System observatory and multi-scale simulation project.** Its long-term goal is to connect stellar and orbital conditions, planetary environments, possible biospheres and (where applicable) civilizations through reproducible models and traceable causal histories. The repository also contains an earlier deterministic civilization engine.
 
@@ -18,7 +18,7 @@ Read the [World3D scientific framework](science.html) for the research questions
 
 World3D is intended to become a public observatory of the real Solar System. The Sun, planets and major moons will have individual pages or tabs, but they will share one synchronized system state. A change in stellar luminosity, orbital geometry or planetary environment should propagate through documented physical dependencies rather than appear as an isolated animation.
 
-The public website should primarily display versioned data and histories published by the project. Visitors should not need to run the scientific simulation locally. During the GitHub Pages phase, the site remains static: persistent computation and data publication require a separate scheduled cloud process or, later, a dedicated server. No always-on server is currently part of the repository.
+The public website should primarily display versioned data and histories published by the project. Visitors should not need to run the scientific simulation locally. During the GitHub Pages phase, the site remains static: persistent computation and data publication require a separately authorized scheduled process or, later, a dedicated server. No always-on server or automated ephemeris publication pipeline is currently implemented.
 
 Observed measurements, numerical model outputs and hypothetical scenarios must remain visibly distinct. External generative AI is not a scientific authority or a runtime requirement; model behavior must be deterministic where reproducibility is claimed.
 
@@ -28,7 +28,8 @@ The engine currently declares the following capabilities. The labels **basic** a
 
 | Area | Current code-level scope |
 |---|---|
-| Determinism and time | Seeded deterministic randomness; calendar beginning at Year 0 |\n| Astronomy foundation | Approximate Solar System reference catalogue, elliptical Kepler solver, inverse-square stellar irradiance and idealized effective radiating temperature; not yet coupled to the civilization engine |
+| Determinism and time | Seeded deterministic randomness; calendar beginning at Year 0 |
+| Astronomy foundation | Approximate Solar System reference catalogue, elliptical Kepler solver, inverse-square stellar irradiance and idealized effective radiating temperature; not yet coupled to the civilization engine |
 | Public observatory UI | Interactive schematic heliocentric map, selectable Sun/planet/dwarf-planet cards, zoom controls and responsive layout; marker phases are illustrative, not live ephemerides |
 | Population | Individual aging, births, deaths and reciprocal partnerships |
 | Families | Basic guardianship, inheritance and family migration |
@@ -49,7 +50,8 @@ The engine exposes these declarations through `SIMULATION_CAPABILITIES` in `simu
 
 ### Important current limitations
 
-- The new astronomy module is an isolated first foundation: it is not an N-body ephemeris, climate model or integrated planetary simulation.\n- There is no complete procedural planet or continent generator in the current implementation.
+- The new astronomy module is an isolated first foundation: it is not an N-body ephemeris, climate model or integrated planetary simulation.
+- There is no complete procedural planet or continent generator in the current implementation.
 - Settlement coordinates and the existing interface do not amount to a geographic world model with terrain, rivers, climate and biomes.
 - The current page is a browser dashboard, not a 3D world renderer.
 - The current technology model is small and basic. A broad, emergent scientific and industrial history remains future work.
@@ -66,7 +68,8 @@ The project is a dependency-light JavaScript ES-module application.
 | `index.html` | Browser entry page and application structure |
 | `app.js` | Browser interface and application controller |
 | `styles.css` | Dashboard styling |
-| `simulation/engine.mjs` | Core world state, deterministic simulation, calendar, summaries, history, serialization and invariants |\n| `simulation/astronomy.mjs` | Initial two-body Kepler mechanics, Solar System reference parameters and idealized stellar energy calculations |
+| `simulation/engine.mjs` | Core world state, deterministic simulation, calendar, summaries, history, serialization and invariants |
+| `simulation/astronomy.mjs` | Initial two-body Kepler mechanics, Solar System reference parameters and idealized stellar energy calculations |
 | `simulation/worker.mjs` | Dedicated Worker that advances the world and builds UI-facing views |
 | `simulation/clock.mjs` | Simulation time accumulation and bounded offline catch-up |
 | `simulation/browser-store.mjs` | IndexedDB checkpoints and exclusive world lease |
@@ -75,11 +78,16 @@ The project is a dependency-light JavaScript ES-module application.
 | `simulation/geopolitics.mjs` | Relations, treaties, conflict and territorial control |
 | `simulation/civil-justice.mjs` | Basic civil contracts and disputes |
 | `simulation/criminal-justice.mjs` | Basic criminal cases and justice |
-| `simulation/tests/` | Automated Node.js tests and a manual browser smoke-test page |\n| `docs/SCIENTIFIC_MODEL.md` | Scientific scope, evidence classes, implemented foundations, limitations and validation programme |
+| `simulation/tests/` | Automated Node.js tests and a manual browser smoke-test page |
+| `docs/SCIENTIFIC_MODEL.md` | Scientific scope, evidence classes, implemented foundations, limitations and validation programme |
 
 The engine uses seeded randomness to make simulation runs reproducible for a given initial state and sequence of actions. The Worker keeps simulation work separate from the main browser UI thread. IndexedDB stores local checkpoints; the current storage design is browser-local, not cloud synchronization.
 
-## Scientific model\n\nThe planetary and life-science research direction, the first observatory interface and the exact scope and limitations of the astronomy implementation are documented in [docs/SCIENTIFIC_MODEL.md](docs/SCIENTIFIC_MODEL.md). The current orbital module is a mathematical foundation only: it does not yet provide synchronized ephemerides, planetary climate, life or habitability.\n\n## Requirements
+## Scientific model
+
+The planetary and life-science research direction, the first observatory interface and the exact scope and limitations of the astronomy implementation are documented in [docs/SCIENTIFIC_MODEL.md](docs/SCIENTIFIC_MODEL.md). The current orbital module is a mathematical foundation only: it does not yet provide synchronized ephemerides, planetary climate, life or habitability.
+
+## Requirements
 
 - A modern browser with JavaScript ES modules, Web Workers and IndexedDB.
 - Node.js with support for ES modules and the built-in `node:test` test runner.
@@ -145,7 +153,9 @@ Clearing the browser's site data may remove the local world save. Back up or exp
 
 The following are project goals, not claims about the current implementation:
 
-- A coupled Solar System and planetary model covering stars, orbital dynamics, planetary interiors, atmospheres, climate, oceans, geology and tides.\n- A seeded procedural planet with continents, oceans, elevation, rivers, lakes, climate, seasons, biomes and geographically distributed resources.\n- Research-grade, explicitly hypothetical prebiotic chemistry, microbial evolution, animal/ecosystem dynamics and biosphere feedbacks, with evidence classes and uncertainty visible.
+- A coupled Solar System and planetary model covering stars, orbital dynamics, planetary interiors, atmospheres, climate, oceans, geology and tides.
+- A seeded procedural planet with continents, oceans, elevation, rivers, lakes, climate, seasons, biomes and geographically distributed resources.
+- Research-grade, explicitly hypothetical prebiotic chemistry, microbial evolution, animal/ecosystem dynamics and biosphere feedbacks, with evidence classes and uncertainty visible.
 - A map that displays real simulation state and evolves as exploration, settlement, agriculture, infrastructure, trade, borders, migration and conflict change the world.
 - A professional multi-tab interface for the world overview, map, population, settlements, economy, politics, culture, technology, health, diplomacy, justice, history and diagnostics.
 - A deeper and more diverse technology system in which discovery, prerequisites, knowledge transfer, specialization and adoption have tangible effects.
