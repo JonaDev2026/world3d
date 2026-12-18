@@ -168,6 +168,29 @@
             <svg id="world-map" viewBox="0 0 100 100" role="img" aria-label="Mappa relativa degli insediamenti, delle rotte commerciali e dei conflitti"></svg>
           </div>
           <p class="map-note">Questa versione mostra le coordinate relative degli insediamenti attualmente simulati. Trascina per spostarti e usa la rotella o i controlli per ingrandire. La geografia planetaria fisica è ancora in sviluppo: non viene rappresentata con continenti fittizi.</p>
+
+          <section class="terrain-explorer" aria-labelledby="terrain-heading">
+            <div class="terrain-heading">
+              <div><p class="eyebrow">ESPLORAZIONE DEL TERRITORIO</p><h3 id="terrain-heading">Territorio dell'insediamento</h3></div>
+              <label class="terrain-select-label" for="terrain-settlement-select">Insediamento
+                <select id="terrain-settlement-select"><option value="">In attesa dei dati</option></select>
+              </label>
+            </div>
+            <div class="terrain-toolbar">
+              <span id="terrain-status" aria-live="polite">Modello topografico procedurale · non è ancora una carta geografica misurata</span>
+              <div class="map-controls">
+                <button type="button" id="terrain-rotate-left" aria-label="Ruota il territorio a sinistra">↶</button>
+                <button type="button" id="terrain-rotate-right" aria-label="Ruota il territorio a destra">↷</button>
+              </div>
+            </div>
+            <div class="terrain-canvas-frame">
+              <canvas id="settlement-terrain" width="1200" height="650" role="img" aria-label="Vista assonometrica del territorio con rilievi, corsi d'acqua, vegetazione, strade ed edifici"></canvas>
+            </div>
+            <div class="terrain-legend" aria-label="Legenda della mappa">
+              <span><i class="terrain-swatch terrain-water"></i>Acqua</span><span><i class="terrain-swatch terrain-land"></i>Terreno</span><span><i class="terrain-swatch terrain-forest"></i>Vegetazione</span><span><i class="terrain-swatch terrain-building"></i>Edifici</span><span><i class="terrain-swatch terrain-road"></i>Strade</span>
+            </div>
+            <p class="map-note">Rilievi ed elementi ambientali sono generati deterministicamente per rendere esplorabile la simulazione. Non rappresentano ancora altimetria, idrografia o biomi osservati: saranno calibrati con dataset geografici documentati quando saranno disponibili coordinate e dati ambientali reali.</p>
+          </section>
         </section>
 
         <section class="panel settlements-panel" data-view-section="society">
