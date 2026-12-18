@@ -1,5 +1,6 @@
 import { DAY_DURATION_MS, accumulateElapsed, calculateCatchUp } from "./simulation/clock.mjs";
 import { initializeSolarObservatory } from "./simulation/solar-observatory.mjs";
+import { initializeSettlementTerrain, renderSettlementTerrain } from "./simulation/settlement-terrain.mjs";
 import { acquireWorldLease, openWorldDatabase, readWorldCheckpoint, releaseWorldLease, renewWorldLease, writeWorldCheckpoint } from "./simulation/browser-store.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -127,6 +128,7 @@ function setMapZoom(nextScale) {
 }
 
 function initializeMapControls() {
+  initializeSettlementTerrain();
   const frame = $("map-frame");
   if (!frame || frame.dataset.interactive === "true") return;
   frame.dataset.interactive = "true";
@@ -231,6 +233,7 @@ function renderMap(view) {
   }
   $("map-count").textContent = String(view.settlements.length);
   applyMapTransform();
+  renderSettlementTerrain(view);
 }
 function renderSettlements(view) {
   const root = $("settlement-list");
