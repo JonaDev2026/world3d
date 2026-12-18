@@ -262,3 +262,36 @@ This file is a chronological, evidence-based record of the repository's developm
 - Verify desktop/mobile rendering and both color schemes in a real browser, including SVG label legibility.
 - Implement a versioned, synchronized Horizons snapshot pipeline only through an authorized non-browser process; until then do not display live coordinates.
 - Continue the coupled physical model only after establishing frame/epoch contracts and independent numerical validation.
+
+
+### 2026-12-18 — Repository review and README formatting repair
+
+**Objective**
+- Reconstruct the current Solar System observatory state from `main`, check the accessibility baseline and correct a documentation defect without changing scientific data or application behavior.
+
+**Work performed**
+- Confirmed that the only matching branch is `main` and reviewed the latest commit history, including the 17 December scientific overview and ephemeris-status commits.
+- Re-read the current dashboard, astronomy module, observatory renderer, astronomy tests, scientific model specification, stylesheet, README and prior agent log.
+- Confirmed from the current source that the astronomy implementation remains a caller-phased Keplerian two-body approximation and that the diagram still uses fixed illustrative phases. No synchronized ephemeris dataset or live feed is present.
+- Inspected all authored `font-size` declarations in the fetched `styles.css`: the smallest explicit CSS pixel declaration is 14px; no smaller px/pt declarations were found. The Solar System SVG label rules remain 14px. This is a source inspection only, not a rendered accessibility test.
+- Repaired literal escaped newline sequences in `README.md` that had collapsed several Markdown sections and tables onto malformed lines. Clarified that GitHub Pages is static hosting and that no always-on server or automated ephemeris publication pipeline is implemented.
+
+**Files changed**
+- `README.md` — repaired Markdown line breaks and clarified static-hosting limits.
+
+**Verification**
+- GitHub repository reads and the README update completed successfully on `main`.
+- CSS font-size source scan: no explicit px/pt values below 14px found.
+- `npm test` was not run: this execution had repository API access but no checked-out working tree/Node test runtime. No test result is claimed.
+- No real browser, mobile viewport, keyboard, reduced-motion or Light/Dark runtime verification was available.
+- No code, dataset, workflow, repository setting, service or credential was changed.
+
+**Git**
+- `7cefeb3` — Repair README formatting and clarify static hosting limits.
+- Push is implicit in the successful direct `main` contents commit; no separate local Git push was performed.
+
+**Limitations and next steps**
+- Run the full Node test suite from a real checkout and test the dashboard and research page in desktop/mobile browsers under both system color schemes.
+- Fix any further Markdown or scientific documentation drift discovered during a full local review.
+- Design and validate a versioned JPL Horizons snapshot contract before publishing coordinates; until a coherent snapshot exists, keep all displayed orbital phases explicitly schematic.
+- Extend the body catalogue to major moons only alongside parent-relative orbital metadata and a documented reference frame/epoch strategy.
