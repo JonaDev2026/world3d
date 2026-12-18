@@ -295,3 +295,32 @@ This file is a chronological, evidence-based record of the repository's developm
 - Fix any further Markdown or scientific documentation drift discovered during a full local review.
 - Design and validate a versioned JPL Horizons snapshot contract before publishing coordinates; until a coherent snapshot exists, keep all displayed orbital phases explicitly schematic.
 - Extend the body catalogue to major moons only alongside parent-relative orbital metadata and a documented reference frame/epoch strategy.
+
+
+## 2026-12-18 — First interactive settlement-terrain view
+
+**Objective**
+- Replace the settlement-map experience's points-only presentation with a more immersive local-terrain view without presenting invented geography as observed data.
+
+**Work performed**
+- Added an isometric canvas terrain view for the selected settlement, with deterministic terrain variation, relief shading, a river corridor, vegetation, roads and a settlement building cluster.
+- Added settlement selection and quarter-turn rotation controls. The existing strategic settlement/route/conflict map remains available above it.
+- Explicitly labelled the new terrain as procedural and not georeferenced. It is illustrative simulation scaffolding, not measured geographic data.
+- The view is seeded from the settlement identity and world seed when available, so it remains stable across redraws.
+
+**Files changed**
+- `index.html` — added the settlement-terrain explorer and legend.
+- `app.js` — connected terrain rendering to simulation updates.
+- `styles.css` — added responsive terrain-view styling.
+- `simulation/settlement-terrain.mjs` — added deterministic terrain generation, isometric rendering, settlement selection and rotation.
+
+**Verification and limitations**
+- Files were committed sequentially to `main` through the GitHub contents API.
+- No local checkout, Node runtime or browser renderer was available in this execution; automated tests and visual browser checks were not run.
+- This is an interactive isometric 2D canvas rendering, not a WebGL 3D engine. It does not yet include authoritative DEM/topographic, hydrographic, land-cover or building-footprint datasets.
+- The Solar System view remains the existing schematic SVG diagram; no real-time ephemeris or 3D planetary rendering is claimed.
+
+**Next steps**
+- Add a WebGL renderer with orbit camera, terrain mesh, lighting and level-of-detail while preserving the accessible 2D fallback.
+- Define geospatial coordinates and a versioned geographic-data contract before loading real elevation, water, biomes and settlement footprints.
+- Connect buildings, roads, vegetation, animals and environmental changes to actual simulation entities rather than the current illustrative layer.
