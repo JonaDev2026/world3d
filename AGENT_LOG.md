@@ -324,3 +324,33 @@ This file is a chronological, evidence-based record of the repository's developm
 - Add a WebGL renderer with orbit camera, terrain mesh, lighting and level-of-detail while preserving the accessible 2D fallback.
 - Define geospatial coordinates and a versioned geographic-data contract before loading real elevation, water, biomes and settlement footprints.
 - Connect buildings, roads, vegetation, animals and environmental changes to actual simulation entities rather than the current illustrative layer.
+
+
+### 2026-12-19 — Observatory baseline audit and test-environment check
+
+**Objective**
+- Re-establish the repository state from `main` and identify the next verified engineering step under the Solar System observatory directive.
+
+**Work performed**
+- Confirmed that `main` is the only matching branch returned by the repository branch search.
+- Reviewed the latest ten available commits. The current head before this entry was `f925019` (18 December 2026), following the settlement-terrain implementation and its documentation.
+- Re-read the current package manifest, dashboard, stylesheet, Solar System renderer, astronomy model and tests, scientific overview, model specification, README and agent log.
+- Confirmed that the astronomy engine still requires a caller-supplied mean anomaly and uses approximate two-body Keplerian elements. The SVG observatory still uses fixed illustrative phases; it is not an epoch-synchronized ephemeris display.
+- Confirmed that the interface stylesheet contains a system `prefers-color-scheme: light` palette and reduced-motion rules. All explicit CSS pixel/point font-size declarations found by source scan are at least 14px, and the current SVG label rules specify 14px. This source-level check does not establish rendered physical size after SVG scaling or browser zoom.
+- Confirmed that the settlement-terrain canvas remains explicitly procedural and not georeferenced, as recorded in the previous entry.
+
+**Verification**
+- GitHub repository reads and branch/commit-history queries succeeded.
+- Attempted to obtain a shallow checkout of `main` to run the declared `npm test` suite. The environment could not resolve `github.com` (DNS/network failure), so checkout failed before any test command could execute.
+- Consequently, no Node test result, browser rendering result, mobile viewport result, runtime theme result or deployment result is claimed.
+- No repository source or application behavior was changed in this audit.
+
+**Git**
+- Previous head reviewed: `f92501994a4d236baaecc2a1291265ee7bfb19f6`.
+- This entry is the only file change in the present commit.
+
+**Limitations and next steps**
+- Run `npm test` from a working checkout when repository access and Node.js are available.
+- Perform real browser checks at desktop and mobile dimensions, under both system themes, including keyboard focus and SVG/canvas label legibility.
+- The highest-value astronomy increment remains a validated, versioned, common-epoch ephemeris snapshot contract and tests; do not replace illustrative phases with guessed coordinates.
+- Keep the Solar System and settlement maps labelled as schematic/procedural until their data and rendering pipelines are genuinely grounded.
