@@ -69,7 +69,7 @@ The project is a dependency-light JavaScript ES-module application.
 | `app.js` | Browser interface and application controller |
 | `styles.css` | Dashboard styling |
 | `simulation/engine.mjs` | Core world state, deterministic simulation, calendar, summaries, history, serialization and invariants |
-| `simulation/astronomy.mjs` | Initial two-body Kepler mechanics, Solar System reference parameters and idealized stellar energy calculations |
+| `simulation/astronomy.mjs` | Initial two-body Kepler mechanics, Solar System reference parameters and idealized stellar energy calculations |\n| `simulation/ephemeris-snapshot.mjs` | Strict validation boundary for versioned, common-epoch JPL Horizons vector snapshots; no network fetching |
 | `simulation/worker.mjs` | Dedicated Worker that advances the world and builds UI-facing views |
 | `simulation/clock.mjs` | Simulation time accumulation and bounded offline catch-up |
 | `simulation/browser-store.mjs` | IndexedDB checkpoints and exclusive world lease |
@@ -125,7 +125,7 @@ This runs:
 node --test simulation/tests/*.test.mjs
 ```
 
-The test suite covers engine behavior and invariants, calendar calculations, Worker messaging, browser storage, migrations, trade, politics, geopolitics and justice. A manual browser persistence smoke-test page is available at `simulation/tests/browser-smoke.html`; open it through the local HTTP server when performing browser checks.
+The test suite covers engine behavior and invariants, calendar calculations, Worker messaging, browser storage, migrations, trade, politics, geopolitics, justice and the ephemeris snapshot contract. A manual browser persistence smoke-test page is available at `simulation/tests/browser-smoke.html`; open it through the local HTTP server when performing browser checks.
 
 A passing Node.js test suite does not replace real-browser checks of IndexedDB, Worker startup, offline recovery, multi-tab locking, rendering and long-duration stability. Record which checks were actually run and their results.
 
