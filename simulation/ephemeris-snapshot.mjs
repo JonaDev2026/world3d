@@ -32,6 +32,10 @@ export function validateEphemerisSnapshot(snapshot, { requiredBodies = [] } = {}
       || !Number.isFinite(Date.parse(snapshot.epoch.isoUtc))) {
     throw new TypeError("A valid common epoch (JD TDB and UTC representation) is required");
   }
+  const utcJulianDate = Date.parse(snapshot.epoch.isoUtc) / 86_400_000 + 2_440_587.5;
+  if (Math.abs(utcJulianDate - snapshot.epoch.jdTdb) > 0.002) {
+    throw new RangeError("epoch.jdTdb and epoch.isoUtc do not describe the same instant within the TDB-UTC tolerance");
+  }
   for (const [key, expected] of Object.entries(REQUIRED_FRAME)) {
     if (snapshot.frame?.[key] !== expected) throw new RangeError(`Unsupported or missing frame.${key}; expected ${expected}`);
   }
