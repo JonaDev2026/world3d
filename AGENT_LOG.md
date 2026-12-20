@@ -354,3 +354,43 @@ This file is a chronological, evidence-based record of the repository's developm
 - Perform real browser checks at desktop and mobile dimensions, under both system themes, including keyboard focus and SVG/canvas label legibility.
 - The highest-value astronomy increment remains a validated, versioned, common-epoch ephemeris snapshot contract and tests; do not replace illustrative phases with guessed coordinates.
 - Keep the Solar System and settlement maps labelled as schematic/procedural until their data and rendering pipelines are genuinely grounded.
+
+
+### 2026-12-20 — Initial synchronized ephemeris snapshot contract
+
+**Objective**
+- Establish a strict, testable data boundary for future real Solar System state vectors without fabricating coordinates or changing the schematic observatory.
+
+**Work performed**
+- Reconfirmed the repository is public, the default branch is `main`, and the branch head before this work was `cf3023608c608d2d1b170121e41d3ac758100e20`.
+- Re-read the current astronomy module and its tests, package manifest, README, scientific model specification and the latest agent-log entry.
+- Added a schema-versioned validator for JPL Horizons vector snapshots. It requires a single Sun-centred (`500@10`) ICRF/equatorial frame, TDB epoch, positions in km, velocities in km/s, recorded query provenance and generation time.
+- Added checks for finite three-dimensional vectors, unique body identifiers, required-body completeness and approximate consistency between Julian Date TDB and the UTC timestamp (0.002-day guard tolerance).
+- The module is validation-only: it does not fetch Horizons, publish a dataset, calculate positions or alter the existing schematic UI.
+- Added regression tests and documented the contract and its current omissions.
+
+**Files changed**
+- `simulation/ephemeris-snapshot.mjs` — new validation boundary.
+- `simulation/tests/ephemeris-snapshot.test.mjs` — new contract tests.
+- `docs/SCIENTIFIC_MODEL.md` — contract, frame and limitations documented.
+- `README.md` — architecture and test coverage updated.
+
+**Verification**
+- Ran the new test file with Node.js v22.16.0 in an isolated temporary working directory: 4 tests passed, 0 failed.
+- The test fixtures are synthetic contract fixtures, not real ephemeris coordinates.
+- The full `npm test` suite was not run because no complete repository checkout was available in the runtime.
+- No real browser, live Horizons request, data accuracy comparison or GitHub Pages deployment check was performed.
+
+**Git**
+- `ea6fe2f` — Add strict Horizons snapshot validation boundary.
+- `24f67cd` — Test synchronized ephemeris snapshot contract.
+- `28c8dc7` — Validate UTC and TDB epoch consistency.
+- `3ff1047` — Cover epoch consistency in snapshot tests.
+- Documentation updates are being committed separately after the source/test commits.
+
+**Limitations and next steps**
+- Reconcile the schema with an actual, saved Horizons response and document exact query parameters, Horizons target IDs, source version, retrieval conditions, accuracy/uncertainty fields and applicable usage terms.
+- Add integrity metadata and a snapshot file only after real source data has been retrieved and validated; do not generate placeholder vectors.
+- Add parent-relative moon support through an explicit schema version/frames design.
+- Integrate snapshot loading into the UI only after a real dataset and fallback behavior exist.
+- Run the full repository test suite and browser checks from a complete checkout.
