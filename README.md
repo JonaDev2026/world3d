@@ -69,7 +69,8 @@ The project is a dependency-light JavaScript ES-module application.
 | `app.js` | Browser interface and application controller |
 | `styles.css` | Dashboard styling |
 | `simulation/engine.mjs` | Core world state, deterministic simulation, calendar, summaries, history, serialization and invariants |
-| `simulation/astronomy.mjs` | Initial two-body Kepler mechanics, Solar System reference parameters and idealized stellar energy calculations |\n| `simulation/ephemeris-snapshot.mjs` | Strict validation boundary for versioned, common-epoch JPL Horizons vector snapshots; no network fetching |
+| `simulation/astronomy.mjs` | Initial two-body Kepler mechanics, Solar System reference parameters and idealized stellar energy calculations |
+| `simulation/ephemeris-snapshot.mjs` | Strict validation boundary for versioned, common-epoch JPL Horizons vector snapshots; no network fetching |
 | `simulation/worker.mjs` | Dedicated Worker that advances the world and builds UI-facing views |
 | `simulation/clock.mjs` | Simulation time accumulation and bounded offline catch-up |
 | `simulation/browser-store.mjs` | IndexedDB checkpoints and exclusive world lease |
