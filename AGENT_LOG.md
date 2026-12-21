@@ -421,3 +421,18 @@ This file is a chronological, evidence-based record of the repository's developm
 - Obtain and archive a real, reproducible Horizons response with exact target/query parameters, time scale, reference plane, frame, units and provenance before integrating any vectors into the UI.
 - Add integrity checks and production metadata, then extend the schema deliberately for planet-centred moon states.
 - Run the full repository suite and desktop/mobile browser checks from a complete checkout.
+### 2026-12-21 — README architecture table repair
+
+**Objective**
+- Correct a Markdown formatting defect introduced while documenting the ephemeris snapshot module.
+
+**Work performed**
+- Re-inspected the architecture table in README.md and found a literal escaped newline joining the astronomy and ephemeris module rows.
+- Replaced the escaped sequence with a real Markdown line break; no implementation or scientific claims were changed.
+
+**Verification**
+- Re-fetched README.md after the commit and confirmed the two modules occupy separate table rows.
+- This was a source-level Markdown check; no rendered-site/browser check was available.
+
+**Git**
+- 255cb42 — Repair ephemeris architecture table formatting.
