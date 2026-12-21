@@ -394,3 +394,30 @@ This file is a chronological, evidence-based record of the repository's developm
 - Add parent-relative moon support through an explicit schema version/frames design.
 - Integrate snapshot loading into the UI only after a real dataset and fallback behavior exist.
 - Run the full repository test suite and browser checks from a complete checkout.
+
+### 2026-12-21 — Ephemeris snapshot contract regression check
+
+**Objective**
+- Independently verify the newly added common-epoch snapshot validator and its regression tests before extending the astronomy data pipeline.
+
+**Work performed**
+- Re-read the current main versions of the snapshot validator and its test file.
+- Reconstructed the exact two files in an isolated temporary directory using the retrieved repository contents.
+- Checked the UTC-to-Julian-Date calculation for the test epoch (2026-12-20T00:00:00Z); the fixture's JD value of 2461394.5 is consistent with that UTC date within the documented TDB–UTC guard tolerance.
+- Executed the four snapshot contract tests with Node.js v22.16.0.
+
+**Verification**
+- node --test simulation/tests/ephemeris-snapshot.test.mjs: 4 passed, 0 failed.
+- Covered acceptance/freezing, schema/source/frame/unit rejection, required-body completeness, duplicate IDs, malformed vectors, missing provenance and mismatched epochs.
+- This was a targeted isolated test run against the exact retrieved module and test contents. The full repository checkout was not available, so npm test and the rest of the test suite were not run.
+- No live Horizons request, real ephemeris data validation, browser test or GitHub Pages deployment test was performed.
+
+**Git**
+- No application or scientific-model source changes were needed.
+- This entry records the verification only.
+
+**Limitations and next steps**
+- The validator remains a contract boundary, not a data acquisition or ephemeris computation pipeline.
+- Obtain and archive a real, reproducible Horizons response with exact target/query parameters, time scale, reference plane, frame, units and provenance before integrating any vectors into the UI.
+- Add integrity checks and production metadata, then extend the schema deliberately for planet-centred moon states.
+- Run the full repository suite and desktop/mobile browser checks from a complete checkout.
