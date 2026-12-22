@@ -436,3 +436,29 @@ This file is a chronological, evidence-based record of the repository's developm
 
 **Git**
 - 255cb42 — Repair ephemeris architecture table formatting.
+### 2026-12-22 — Observatory repository re-audit and execution-environment check
+
+**Objective**
+- Reconstruct the current main state from repository contents and identify a safe next step for the Solar System observatory.
+
+**Work performed**
+- Confirmed main at 5df8989d2ab2a27ba028053577d727fe390476aa (21 December 2026, 09:54:53 UTC); reviewed the preceding commits and current repository tree.
+- Re-read the astronomy model, observatory renderer, ephemeris snapshot validator and tests, package manifest, dashboard, stylesheet, scientific model and README.
+- Confirmed the Horizons module is still a validation-only schema-v1 boundary: it neither retrieves nor calculates ephemerides. Its current frame contract is heliocentric, ICRF/equatorial, TDB, with km and km/s vectors.
+- Confirmed the current Solar System renderer still uses fixed illustrative orbital phases and logarithmic display spacing. It does not display synchronized current positions or 3D planetary surfaces.
+- Confirmed the README describes GitHub Pages as static hosting and distinguishes the existing civilization engine from the observatory work.
+- Inspected stylesheet source for explicit font-size declarations, the system light-theme media query and reduced-motion handling. Source inspection alone does not prove rendered sizes or contrast at browser zoom and mobile dimensions.
+
+**Verification and limitations**
+- GitHub repository, branch, tree and file reads succeeded. The latest main head was independently confirmed from the branch endpoint and recent commit list.
+- Attempted a fresh shallow clone to run the declared Node.js test suite. DNS resolution for github.com failed in this execution environment before checkout; no test command could run.
+- No source files or application behavior were changed. No browser, Pages deployment, live Horizons request or real-data accuracy check was performed.
+
+**Git**
+- Reviewed head: 5df8989d2ab2a27ba028053577d727fe390476aa.
+- No commit created in this audit.
+
+**Next steps**
+- Obtain and verify an actual Horizons response before publishing any ephemeris snapshot; retain exact query parameters, target identifiers, frame, time scale, units, retrieval timestamp and source terms.
+- Extend the data contract deliberately for planet-centred satellite vectors rather than mixing heliocentric and planet-centred coordinates.
+- Run npm test and real desktop/mobile browser checks when a working checkout and browser runtime are available.
