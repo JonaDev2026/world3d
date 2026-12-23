@@ -478,7 +478,7 @@ This file is a chronological, evidence-based record of the repository's developm
 - GitHub repository reads and documentation commits succeeded.
 - A shallow clone failed before checkout because this runtime could not resolve `github.com`; therefore `npm test` could not run.
 - The web reader could not open a direct Horizons API response. No ephemeris coordinates were downloaded or fabricated.
-- No real-browser, mobile, theme-runtime or GitHub Pages deployment test was performed. The four targeted snapshot tests were previously recorded as passing on 21 December; they were not rerun here.
+- No real-browser, mobile, theme-runtime or GitHub Pages deployment test was performed. The exact retrieved snapshot validator and test files were reconstructed in an isolated temporary directory and rerun with `node --test simulation/tests/ephemeris-snapshot.test.mjs`: 4 passed, 0 failed. This targeted run is not the full repository suite.
 
 **Git**
 - `06a9615` — Document current JPL Horizons API constraints.
