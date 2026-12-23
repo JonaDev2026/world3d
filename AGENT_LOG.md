@@ -462,3 +462,31 @@ This file is a chronological, evidence-based record of the repository's developm
 - Obtain and verify an actual Horizons response before publishing any ephemeris snapshot; retain exact query parameters, target identifiers, frame, time scale, units, retrieval timestamp and source terms.
 - Extend the data contract deliberately for planet-centred satellite vectors rather than mixing heliocentric and planet-centred coordinates.
 - Run npm test and real desktop/mobile browser checks when a working checkout and browser runtime are available.
+
+### 2026-12-23 — JPL Horizons source-policy review and observatory audit
+
+**Objective**
+- Check the current authoritative ephemeris-source constraints and keep the scientific publication aligned with them.
+
+**Work performed**
+- Reconstructed `main` from the current commit history and re-read the dashboard, README, scientific model, research page, astronomy catalogue, observatory renderer, terrain renderer, ephemeris validator and tests.
+- Confirmed the Horizons snapshot module remains a validation-only schema-v1 boundary. No ephemeris dataset is published or consumed by the UI; the orbital diagram still uses fixed illustrative phases.
+- Reviewed NASA/JPL Horizons API documentation v1.3 (June 2025), system manual v4.98e (25 August 2026), and the API usage policy. Updated README, `science.html` and `docs/SCIENTIFIC_MODEL.md` to document the no-direct-website-embedding restriction, response-version checks, best-effort availability, format-change warning and separate review of redistribution terms.
+- Source-scanned `styles.css` and `science.html`: no explicit CSS px/pt font size below 14px was found. SVG and canvas labels inspected are authored at 14px or larger. This is not a rendered accessibility test.
+
+**Verification and limitations**
+- GitHub repository reads and documentation commits succeeded.
+- A shallow clone failed before checkout because this runtime could not resolve `github.com`; therefore `npm test` could not run.
+- The web reader could not open a direct Horizons API response. No ephemeris coordinates were downloaded or fabricated.
+- No real-browser, mobile, theme-runtime or GitHub Pages deployment test was performed. The four targeted snapshot tests were previously recorded as passing on 21 December; they were not rerun here.
+
+**Git**
+- `06a9615` — Document current JPL Horizons API constraints.
+- `4a8c7ec` — Clarify Horizons data policy in scientific overview.
+- `6a59a27` — Document Horizons API integration constraints.
+- These documentation-only commits are on `main` in the authorized repository. No workflows, settings, credentials, services or deployment configuration were changed.
+
+**Next steps**
+- Implement a reproducible non-browser Horizons acquisition/validation tool and obtain a real common-epoch response before publishing vector data.
+- Extend production provenance and integrity metadata, and define explicit parent-relative satellite frames before adding major moons.
+- Run the full Node suite and real desktop/mobile browser checks from a working checkout.
