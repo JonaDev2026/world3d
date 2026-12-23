@@ -86,7 +86,7 @@ The engine uses seeded randomness to make simulation runs reproducible for a giv
 
 ## Scientific model
 
-The planetary and life-science research direction, the first observatory interface and the exact scope and limitations of the astronomy implementation are documented in [docs/SCIENTIFIC_MODEL.md](docs/SCIENTIFIC_MODEL.md). The current orbital module is a mathematical foundation only: it does not yet provide synchronized ephemerides, planetary climate, life or habitability.
+The planetary and life-science research direction, the first observatory interface and the exact scope and limitations of the astronomy implementation are documented in [docs/SCIENTIFIC_MODEL.md](docs/SCIENTIFIC_MODEL.md). The current JPL Horizons API policy rules out direct website embedding and warns about response-version and availability changes; the intended Pages architecture is therefore based on externally generated, versioned snapshots. No snapshot generator or published ephemeris dataset is implemented yet. The current orbital module is a mathematical foundation only: it does not yet provide synchronized ephemerides, planetary climate, life or habitability.
 
 ## Requirements
 
