@@ -59,11 +59,12 @@ test("refuses partial failures, inconsistent epochs and duplicate targets", asyn
   await assert.rejects(() => fetchHorizonsSnapshot({
     epochUtc, targets: [target], fetchImpl: async () => ({ ok: false, status: 503 })
   }), /HTTP 503/);
+  let requestCount = 0;
   await assert.rejects(() => fetchHorizonsSnapshot({
     epochUtc, targets: [target, HORIZONS_PLANET_TARGETS[3]],
-    fetchImpl: async (_url, _options) => {
-      const index = globalThis.__unused ?? 0;
-      return { ok: true, text: async () => row(index ? 2461398.6 : 2461398.5008) };
+    fetchImpl: async () => {
+      requestCount += 1;
+      return { ok: true, text: async () => row(requestCount === 1 ? 2461398.5008 : 2461398.6) };
     }
   }), /inconsistent TDB epochs/);
   await assert.rejects(() => fetchHorizonsSnapshot({
