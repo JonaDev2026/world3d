@@ -87,7 +87,8 @@
           <tr><td>Effective radiating temperature</td><td>Implemented</td><td>Idealized blackbody balance; not surface temperature.</td></tr>
           <tr><td>Solar System map</td><td>Interactive schematic</td><td>Illustrative phases and logarithmic radial layout.</td></tr>
           <tr><td>Agent-based civilization</td><td>Separate experimental subsystem</td><td>Not coupled to real Earth environmental datasets.</td></tr>
-          <tr><td>JPL ephemeris snapshots, moons, N-body dynamics, climate and biosphere</td><td>Not implemented</td><td>Research and engineering work remains.</td></tr>
+          <tr><td>JPL Horizons acquisition client</td><td>Implemented; live response unverified</td><td>Manual Node.js client and CLI for heliocentric planet vectors; no dataset published or consumed by the map.</td></tr>
+          <tr><td>Published ephemerides, moons, N-body dynamics, climate and biosphere</td><td>Not implemented</td><td>Research and engineering work remains.</td></tr>
         </tbody>
       </table>
     </section>
@@ -100,7 +101,7 @@
 
     <section class="article-section">
       <h2>Validation, uncertainty and limitations</h2>
-      <p>Existing astronomy tests cover catalogue bounds, Kepler-equation residuals, circular and elliptical orbit limits, inverse-square flux behavior, radiative-temperature monotonicity and invalid inputs. The test files have been added to the repository, but a passing execution result must be established separately. No independent ephemeris cross-validation, parameter calibration, uncertainty ensemble or browser integration test is reported here.</p>
+      <p>Existing astronomy tests cover catalogue bounds, Kepler-equation residuals, circular and elliptical orbit limits, inverse-square flux behavior, radiative-temperature monotonicity and invalid inputs. Snapshot-contract tests and mocked Horizons-client tests have also been added. Their execution result must be established separately. No independent ephemeris cross-validation, parameter calibration, uncertainty ensemble or browser integration test is reported here.</p>
       <p>Passing software tests would demonstrate conformance to specified code behavior, not scientific validity. Scientific validation requires comparison with independent observations or accepted reference solutions, sensitivity analysis, uncertainty characterization and review of model assumptions.</p>
     </section>
 
