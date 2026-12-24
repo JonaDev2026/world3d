@@ -128,7 +128,7 @@ This runs:
 node --test simulation/tests/*.test.mjs
 ```
 
-The test suite covers engine behavior and invariants, calendar calculations, Worker messaging, browser storage, migrations, trade, politics, geopolitics, justice the ephemeris snapshot contract and mocked Horizons acquisition-client behavior. A manual browser persistence smoke-test page is available at `simulation/tests/browser-smoke.html`; open it through the local HTTP server when performing browser checks.
+The test suite covers engine behavior and invariants, calendar calculations, Worker messaging, browser storage, migrations, trade, politics, geopolitics, justice, the ephemeris snapshot contract and mocked Horizons acquisition-client behavior. A manual browser persistence smoke-test page is available at `simulation/tests/browser-smoke.html`; open it through the local HTTP server when performing browser checks.
 
 A passing Node.js test suite does not replace real-browser checks of IndexedDB, Worker startup, offline recovery, multi-tab locking, rendering and long-duration stability. Record which checks were actually run and their results.
 
