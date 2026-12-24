@@ -18,7 +18,7 @@ Read the [World3D scientific framework](science.html) for the research questions
 
 World3D is intended to become a public observatory of the real Solar System. The Sun, planets and major moons will have individual pages or tabs, but they will share one synchronized system state. A change in stellar luminosity, orbital geometry or planetary environment should propagate through documented physical dependencies rather than appear as an isolated animation.
 
-The public website should primarily display versioned data and histories published by the project. Visitors should not need to run the scientific simulation locally. During the GitHub Pages phase, the site remains static: persistent computation and data publication require a separately authorized scheduled process or, later, a dedicated server. No always-on server or automated ephemeris publication pipeline is currently implemented.
+The public website should primarily display versioned data and histories published by the project. Visitors should not need to run the scientific simulation locally. During the GitHub Pages phase, the site remains static: persistent computation and data publication require a separately authorized scheduled process or, later, a dedicated server. No always-on server or automated ephemeris publication pipeline is currently implemented. A manual Node.js acquisition client now exists for creating a local Horizons snapshot; it has not yet been validated against a live response or published as application data.
 
 Observed measurements, numerical model outputs and hypothetical scenarios must remain visibly distinct. External generative AI is not a scientific authority or a runtime requirement; model behavior must be deterministic where reproducibility is claimed.
 
@@ -70,7 +70,9 @@ The project is a dependency-light JavaScript ES-module application.
 | `styles.css` | Dashboard styling |
 | `simulation/engine.mjs` | Core world state, deterministic simulation, calendar, summaries, history, serialization and invariants |
 | `simulation/astronomy.mjs` | Initial two-body Kepler mechanics, Solar System reference parameters and idealized stellar energy calculations |
-| `simulation/ephemeris-snapshot.mjs` | Strict validation boundary for versioned, common-epoch JPL Horizons vector snapshots; no network fetching |
+| `simulation/ephemeris-snapshot.mjs` | Strict validation boundary for versioned, common-epoch JPL Horizons vector snapshots |
+| `simulation/horizons-client.mjs` | Manual, sequential JPL Horizons vector acquisition for the eight planets and Pluto; no browser requests or scheduling |
+| `tools/fetch-horizons-snapshot.mjs` | CLI to write a validated local snapshot without overwriting an existing file |
 | `simulation/worker.mjs` | Dedicated Worker that advances the world and builds UI-facing views |
 | `simulation/clock.mjs` | Simulation time accumulation and bounded offline catch-up |
 | `simulation/browser-store.mjs` | IndexedDB checkpoints and exclusive world lease |
@@ -86,7 +88,7 @@ The engine uses seeded randomness to make simulation runs reproducible for a giv
 
 ## Scientific model
 
-The planetary and life-science research direction, the first observatory interface and the exact scope and limitations of the astronomy implementation are documented in [docs/SCIENTIFIC_MODEL.md](docs/SCIENTIFIC_MODEL.md). The current JPL Horizons API policy rules out direct website embedding and warns about response-version and availability changes; the intended Pages architecture is therefore based on externally generated, versioned snapshots. No snapshot generator or published ephemeris dataset is implemented yet. The current orbital module is a mathematical foundation only: it does not yet provide synchronized ephemerides, planetary climate, life or habitability.
+The planetary and life-science research direction, the first observatory interface and the exact scope and limitations of the astronomy implementation are documented in [docs/SCIENTIFIC_MODEL.md](docs/SCIENTIFIC_MODEL.md). The current JPL Horizons API policy rules out direct website embedding and warns about response-version and availability changes; the intended Pages architecture is therefore based on externally generated, versioned snapshots. A manual acquisition client and CLI are implemented, but no live request has yet been verified and no ephemeris dataset is published or consumed by the UI. The current orbital module is a mathematical foundation only: it does not yet provide synchronized ephemerides, planetary climate, life or habitability.
 
 ## Requirements
 
