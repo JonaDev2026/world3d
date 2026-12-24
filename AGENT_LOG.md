@@ -490,3 +490,50 @@ This file is a chronological, evidence-based record of the repository's developm
 - Implement a reproducible non-browser Horizons acquisition/validation tool and obtain a real common-epoch response before publishing vector data.
 - Extend production provenance and integrity metadata, and define explicit parent-relative satellite frames before adding major moons.
 - Run the full Node suite and real desktop/mobile browser checks from a working checkout.
+
+
+### 2026-12-24 — Manual JPL Horizons acquisition path and ICRF frame correction
+
+**Objective**
+- Move the ephemeris work beyond a validation-only schema by adding a reproducible, non-browser acquisition path while keeping all public map labels honest until real data are verified.
+
+**Repository inspection**
+- Re-read the current `main` versions of `AGENT_LOG.md`, `README.md`, `package.json`, `simulation/astronomy.mjs`, `simulation/ephemeris-snapshot.mjs`, the snapshot and astronomy tests, `docs/SCIENTIFIC_MODEL.md`, `science.html` and `index.html`.
+- Reviewed the recent commit list and confirmed the repository changes were being applied to the requested `main` ref.
+- Reconfirmed that the public orbital map still uses illustrative phases and that no snapshot is yet consumed by the UI.
+- Reviewed the NASA/JPL Horizons API v1.3 documentation (June 2025), including the explicit vector controls for `REF_PLANE`, `REF_SYSTEM`, `TIME_TYPE`, `TLIST`, `OUT_UNITS` and `VEC_TABLE`. The current JPL manual identifies version 4.98e dated 25 August 2026.
+
+**Work performed**
+- Added `simulation/horizons-client.mjs`, a dependency-free acquisition client for Mercury through Neptune and Pluto. It issues separate sequential requests for one explicitly supplied UTC instant, requires the returned Julian Date TDB to agree across all targets, parses Cartesian position/velocity rows and passes the result through the existing snapshot validator.
+- The request explicitly uses target identifiers 199, 299, 399, 499, 599, 699, 799, 899 and 999; Sun-centred origin `500@10`; `REF_PLANE=FRAME`; `REF_SYSTEM=ICRF`; `TIME_TYPE=UT`; `TLIST_TYPE=CAL`; `VEC_TABLE=2`; `VEC_CORR=NONE`; and `KM-S` units. Exact request URLs are retained in the snapshot provenance field.
+- Corrected the snapshot contract's plane label from the inaccurate word `equatorial` to the Horizons setting `FRAME`. This avoids conflating the ICRF reference frame with an ecliptic plane.
+- Added `tools/fetch-horizons-snapshot.mjs`, a manual Node.js CLI requiring an explicit UTC epoch. It writes a local snapshot using exclusive-create semantics and refuses to overwrite an existing output file.
+- Added four mocked-response tests for request parameters, CSV vector parsing, common-epoch snapshot creation, HTTP failures, inconsistent epochs and duplicate targets.
+- Updated `README.md`, `docs/SCIENTIFIC_MODEL.md` and `science.html` to describe the new manual tool, the corrected frame convention and the fact that no live response or public snapshot has yet been verified.
+
+**Files changed**
+- `simulation/horizons-client.mjs` — added.
+- `tools/fetch-horizons-snapshot.mjs` — added.
+- `simulation/tests/horizons-client.test.mjs` — added.
+- `simulation/ephemeris-snapshot.mjs` — corrected frame metadata.
+- `simulation/tests/ephemeris-snapshot.test.mjs` — corrected fixture.
+- `README.md`, `docs/SCIENTIFIC_MODEL.md`, `science.html` — updated status and instructions.
+
+**Verification and limitations**
+- GitHub source reads and writes succeeded. The latest repository commits were re-read after the changes.
+- Attempted a fresh shallow clone from GitHub to execute Node tests; the environment could not resolve `github.com` (DNS failure) before checkout. Therefore neither `npm test` nor the new targeted tests were executed in this run.
+- No live Horizons request was completed. The response CSV layout and request settings are based on the published API contract but remain unverified against an actual saved response. The client's parser does not yet verify a response signature/API build identifier, retain raw response bodies or uncertainty/covariance data, or establish redistribution rights.
+- No ephemeris snapshot was generated or published; the map remains explicitly schematic. No browser, mobile, theme-runtime or GitHub Pages deployment test was performed.
+- The TDB/UTC comparison tolerance in schema v1 is a coarse consistency guard, not an accuracy estimate. No scientific accuracy or calibration claim is made.
+
+**Git**
+- Main implementation commits include `86090a2` (Horizons client), `8858133` and `aa3d08d` (ICRF frame contract and fixture), `9b7dec0` and `feee8de` (mocked acquisition tests), and `ac4e695` (CLI).
+- Documentation/status commits include `f15f36b`, `d45ad1a`, `5001e6c`, `04a2947` and `1c8f06c`. Additional small follow-up commits corrected regular-expression escaping and request quoting.
+- All changes were committed to `main` in this repository. No workflow, repository setting, credential, external service or deployment configuration was changed.
+
+**Next steps**
+- Run the full suite and the targeted client tests from a working checkout.
+- Obtain and archive a real Horizons response, verify its response signature/version and parse behavior, compare the resulting vectors against an independent reference and record the actual source conditions.
+- Extend provenance/integrity metadata and assess applicable redistribution terms before publishing a dataset.
+- Add parent-relative satellite states only after a separate, explicit multi-origin frame schema is designed.
+- Keep the dashboard schematic until a validated snapshot is actually available and integrated.
