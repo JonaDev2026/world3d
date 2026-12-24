@@ -7,7 +7,7 @@ const valid = () => ({
   source: { provider: "NASA/JPL Horizons", api: HORIZONS_API, query: "EPHEM_TYPE=V; CENTER=500@10; REF_PLANE=FRAME; TIME_TYPE=TDB" },
   generatedAt: "2026-12-20T09:00:00Z",
   epoch: { jdTdb: 2461394.5, isoUtc: "2026-12-20T00:00:00Z" },
-  frame: { origin: "500@10", reference: "ICRF", plane: "equatorial", timeScale: "TDB" },
+  frame: { origin: "500@10", reference: "ICRF", plane: "FRAME", timeScale: "TDB" },
   units: { position: "km", velocity: "km/s" },
   bodies: [
     { id: "earth", target: "399", positionKm: [1, 2, 3], velocityKmS: [4, 5, 6] },
