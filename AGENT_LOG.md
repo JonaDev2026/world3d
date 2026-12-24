@@ -547,3 +547,5 @@ This file is a chronological, evidence-based record of the repository's developm
 - This is a source inspection only. It does not establish computed sizes, contrast, overflow, focus behavior or rendering at browser zoom/mobile breakpoints. No browser runtime was available.
 
 - **Provenance wording follow-up:** commit `7664d4b` labels the Horizons v1.3 value as the documented API version (June 2025), not a version verified from a live response. The live response signature remains unverified.
+
+- **README command follow-up:** commit `5e5f90c` adds the explicit `node tools/fetch-horizons-snapshot.mjs --epoch=...` usage and records the local default output path and live-response/redistribution caveats.
