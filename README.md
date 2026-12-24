@@ -114,6 +114,18 @@ On first launch, the current interface allows you to choose a deterministic seed
 
 To stop the local server, press `Ctrl+C` in the terminal where it is running.
 
+## Acquire a local Horizons snapshot
+
+The optional Node.js tool requests the eight planets and Pluto sequentially from NASA/JPL Horizons for one explicitly supplied UTC instant. It requests geometric state vectors relative to the Sun centre, in the ICRF frame, with positions in km and velocities in km/s. All returned rows must agree on one Julian Date TDB epoch. The tool writes only to a new file and refuses to overwrite an existing output. It does not update the public site, schedule refreshes or call Horizons from the browser.
+
+After reviewing the source terms and when network access is available, run:
+
+```bash
+node tools/fetch-horizons-snapshot.mjs --epoch=2026-12-24T00:00:00.000Z
+```
+
+The default output is `data/ephemeris/horizons-planets.json`. Use `--out=path` to choose another new path. This acquisition path is currently covered by mocked-response tests only; the live Horizons response format, source version signature, actual vectors and redistribution conditions still require verification before publication.
+
 ## Run tests
 
 From the repository root:
