@@ -15,12 +15,12 @@ const row = (jd = 2461398.5008, offset = 0) =>
 test("builds an explicit UTC-input, TDB-output ICRF Horizons vector request", () => {
   const url = buildHorizonsVectorUrl(target, epochUtc);
   assert.equal(url.origin + url.pathname, "https://ssd.jpl.nasa.gov/api/horizons.api");
-  assert.equal(url.searchParams.get("COMMAND"), "399");
+  assert.equal(url.searchParams.get("COMMAND"), "'399'");
   assert.equal(url.searchParams.get("CENTER"), "500@10");
   assert.equal(url.searchParams.get("REF_PLANE"), "FRAME");
   assert.equal(url.searchParams.get("REF_SYSTEM"), "ICRF");
   assert.equal(url.searchParams.get("TIME_TYPE"), "UT");
-  assert.equal(url.searchParams.get("TLIST"), "2026-12-24 00:00:00.123");
+  assert.equal(url.searchParams.get("TLIST"), "'2026-12-24 00:00:00.123'");
   assert.equal(url.searchParams.get("OUT_UNITS"), "KM-S");
   assert.equal(url.searchParams.get("VEC_TABLE"), "2");
   assert.throws(() => buildHorizonsVectorUrl(target, "2026-12-24"), /ISO UTC timestamp/);
