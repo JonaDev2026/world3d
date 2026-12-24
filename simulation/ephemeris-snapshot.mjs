@@ -4,7 +4,7 @@
  */
 
 const HORIZONS_API = "https://ssd.jpl.nasa.gov/api/horizons.api";
-const REQUIRED_FRAME = Object.freeze({ origin: "500@10", reference: "ICRF", plane: "equatorial", timeScale: "TDB" });
+const REQUIRED_FRAME = Object.freeze({ origin: "500@10", reference: "ICRF", plane: "FRAME", timeScale: "TDB" });
 
 function finiteVector(value, length, label) {
   if (!Array.isArray(value) || value.length !== length || !value.every(Number.isFinite)) {
