@@ -103,7 +103,7 @@ export async function fetchHorizonsSnapshot({
     source: {
       provider: "NASA/JPL Horizons",
       api: HORIZONS_API,
-      query: JSON.stringify({ apiVersion: "1.3", requests: queryRecords })
+      query: JSON.stringify({ documentedApiVersion: "1.3 (2025 June)", requests: queryRecords })
     },
     generatedAt: now().toISOString(),
     epoch: { jdTdb: commonJdTdb, isoUtc: new Date(epochUtc).toISOString() },
