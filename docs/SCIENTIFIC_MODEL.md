@@ -121,22 +121,38 @@ These are research and engineering goals, not hidden capabilities. They should b
 
 ## Versioned ephemeris snapshot contract — initial implementation
 
-The repository now contains `simulation/ephemeris-snapshot.mjs`, a validation boundary for a future pre-generated Horizons dataset. It is deliberately **not** a downloader, scheduler, ephemeris calculator or live data source. No ephemeris snapshot is currently published or consumed by the observatory UI.
+The repository now contains `simulation/ephemeris-snapshot.mjs`, a validation boundary for a future pre-generated Horizons dataset. It is a validation boundary; a separate manual acquisition client and CLI have since been added. No ephemeris snapshot is currently published or consumed by the observatory UI.
 
 Schema version 1 requires:
 
 - provenance identifying the NASA/JPL Horizons API endpoint and preserving the original query string;
 - a generation timestamp and one shared epoch expressed as Julian Date TDB plus an ISO UTC representation;
-- the heliocentric origin `500@10`, ICRF reference, equatorial plane and TDB time scale;
+- the heliocentric origin `500@10`, ICRF reference frame selected with Horizons `REF_PLANE=FRAME`, and TDB output epoch;
 - Cartesian positions in kilometres and velocities in kilometres per second;
 - stable local body IDs, Horizons target IDs, and finite three-component vectors;
 - unique body IDs and an optional required-body list, so an incomplete system snapshot can be rejected rather than silently mixed with another epoch.
 
-The validator checks that the UTC timestamp and Julian Date are consistent within 0.002 day, allowing for the TDB–UTC offset while rejecting gross epoch mismatches. It returns a frozen normalized object. This tolerance is a defensive consistency check, not an estimate of ephemeris accuracy. The contract does not yet retain Horizons uncertainty columns, covariance, response hashes, licence metadata or a complete query parameter object; these remain requirements for a production publication pipeline.
+The validator checks that the UTC timestamp and Julian Date are consistent within 0.002 day, allowing for the TDB–UTC offset while rejecting gross epoch mismatches. It returns a frozen normalized object. This tolerance is a defensive consistency check, not an estimate of ephemeris accuracy. The schema does not yet retain Horizons uncertainty columns, covariance, response hashes or reviewed redistribution/licence metadata. The acquisition client records each exact request URL inside the provenance query field, but the live response signature/version is not yet parsed or verified.
 
-The selected vector convention is Sun-centred (`500@10`) ICRF/equatorial with TDB epoch. Parent-relative moon vectors and non-heliocentric frames are not accepted by this first schema. They require a deliberate schema extension rather than implicit frame mixing. The schema must be reconciled with the exact Horizons response configuration before any real snapshot is published.
+The selected vector convention is Sun-centred (`500@10`) in the ICRF reference frame with a TDB epoch. In Horizons, `REF_PLANE=FRAME` selects the reference frame; it must not be described as the ecliptic plane. Parent-relative moon vectors and non-heliocentric frames are not accepted by this first schema. They require a deliberate schema extension rather than implicit frame mixing. The schema must be reconciled with the exact Horizons response configuration before any real snapshot is published.
 
-Four Node tests exercise valid acceptance/freezing, schema/source/frame/unit rejection, missing and duplicate bodies, malformed vectors, missing provenance and epoch mismatch. These tests were run independently in Node.js during implementation. The full repository test suite and browser integration were not run in this execution.
+Four Node tests exercise valid acceptance/freezing, schema/source/frame/unit rejection, missing and duplicate bodies, malformed vectors, missing provenance and epoch mismatch.
+
+## Manual Horizons acquisition client — added 2026-12-24
+
+`simulation/horizons-client.mjs` now builds explicit Horizons vector requests and validates a common-epoch snapshot for Mercury through Neptune and Pluto. `tools/fetch-horizons-snapshot.mjs` provides a manual Node.js command-line entry point. The request uses:
+- target IDs `199, 299, 399, 499, 599, 699, 799, 899, 999`;
+- Sun-centred origin `500@10`;
+- `EPHEM_TYPE=VECTORS`, `VEC_TABLE=2`, `VEC_CORR=NONE`;
+- `REF_PLANE=FRAME`, `REF_SYSTEM=ICRF`;
+- a UTC calendar input (`TIME_TYPE=UT`) and returned Julian Date TDB;
+- `KM-S` output units and CSV vector rows.
+
+Each target is requested separately at the same UTC instant. The client rejects failed requests, incomplete vector blocks, duplicate local IDs and inconsistent returned TDB epochs. It records the exact request URLs and refuses to silently substitute the approximate Kepler model. The CLI writes with exclusive-create semantics so an existing dataset is not overwritten.
+
+**Verification status:** the client and CLI are implemented, and mocked-response regression tests have been added. This execution could not obtain a working GitHub checkout because DNS resolution for `github.com` failed; the full test suite and the new targeted tests were therefore not executed. No live Horizons request was completed. The response CSV assumptions, source signature/version, actual vector values, timing tolerance, accuracy and applicable redistribution terms remain unverified. No snapshot has been generated or published. The public observatory must continue to label its map as schematic.
+
+The API documentation defines `REF_PLANE=FRAME` and `REF_SYSTEM=ICRF` as explicit vector settings and documents TLIST calendar/JD input, TDB/UT time types and KM-S units ([NASA/JPL Horizons API v1.3](https://ssd-api.jpl.nasa.gov/doc/horizons.html)). This is the request contract used by the client, not evidence that a live acquisition has succeeded. These tests were run independently in Node.js during implementation. The full repository test suite and browser integration were not run in this execution.
 
 
 ## JPL Horizons source and usage conditions — checked 2026-12-23
