@@ -22,7 +22,7 @@ export function buildHorizonsVectorUrl(target, epochUtc) {
   if (!target || typeof target.id !== "string" || typeof target.target !== "string") {
     throw new TypeError("A target with stable id and Horizons identifier is required");
   }
-  if (typeof epochUtc !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(epochUtc)
+  if (typeof epochUtc !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(epochUtc)
       || !Number.isFinite(Date.parse(epochUtc))) {
     throw new TypeError("epochUtc must be an ISO UTC timestamp with milliseconds");
   }
@@ -54,7 +54,7 @@ export function parseHorizonsVectorResponse(responseText, expectedTarget) {
   const start = responseText.indexOf("$$SOE");
   const end = responseText.indexOf("$$EOE");
   if (start < 0 || end <= start) throw new Error("Horizons response has no complete $$SOE/$$EOE data block");
-  const rows = responseText.slice(start + 5, end).trim().split(/\\r?\\n/).filter(Boolean);
+  const rows = responseText.slice(start + 5, end).trim().split(/\r?\n/).filter(Boolean);
   if (rows.length !== 1) throw new Error(`Expected exactly one state-vector row for ${expectedTarget.id}`);
   const columns = rows[0].split(",").map((value) => value.trim());
   if (columns.length < 8) throw new Error(`Incomplete vector row for ${expectedTarget.id}`);
