@@ -28,7 +28,7 @@ export function buildHorizonsVectorUrl(target, epochUtc) {
   }
   const parameters = {
     format: "text",
-    COMMAND: target.target,
+    COMMAND: "'" + target.target + "'",
     OBJ_DATA: "NO",
     MAKE_EPHEM: "YES",
     EPHEM_TYPE: "VECTORS",
@@ -37,7 +37,7 @@ export function buildHorizonsVectorUrl(target, epochUtc) {
     REF_SYSTEM: "ICRF",
     TIME_TYPE: "UT",
     TLIST_TYPE: "CAL",
-    TLIST: epochUtc.replace("T", " ").replace(/Z$/, ""),
+    TLIST: "'" + epochUtc.replace("T", " ").replace(/Z$/, "") + "'",
     OUT_UNITS: "KM-S",
     VEC_TABLE: "2",
     VEC_CORR: "NONE",
