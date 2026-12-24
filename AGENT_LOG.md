@@ -545,3 +545,5 @@ This file is a chronological, evidence-based record of the repository's developm
 - Scanned all 63 explicit CSS `font-size` declarations: none contains a pixel size below 14px. Solar-map SVG label classes declare 14px; settlement canvas labels declare 14px or 20px.
 - Confirmed the stylesheet contains a system light-scheme override, a dark base token palette and a reduced-motion media query. The HTML entry remains Italian.
 - This is a source inspection only. It does not establish computed sizes, contrast, overflow, focus behavior or rendering at browser zoom/mobile breakpoints. No browser runtime was available.
+
+- **Provenance wording follow-up:** commit `7664d4b` labels the Horizons v1.3 value as the documented API version (June 2025), not a version verified from a live response. The live response signature remains unverified.
