@@ -136,7 +136,7 @@ The validator checks that the UTC timestamp and Julian Date are consistent withi
 
 The selected vector convention is Sun-centred (`500@10`) in the ICRF reference frame with a TDB epoch. In Horizons, `REF_PLANE=FRAME` selects the reference frame; it must not be described as the ecliptic plane. Parent-relative moon vectors and non-heliocentric frames are not accepted by this first schema. They require a deliberate schema extension rather than implicit frame mixing. The schema must be reconciled with the exact Horizons response configuration before any real snapshot is published.
 
-Four Node tests exercise valid acceptance/freezing, schema/source/frame/unit rejection, missing and duplicate bodies, malformed vectors, missing provenance and epoch mismatch.
+Four Node tests exercise valid acceptance/freezing, schema/source/frame/unit rejection, missing and duplicate bodies, malformed vectors, missing provenance and epoch mismatch. These snapshot-contract tests were run independently on 2026-12-21.
 
 ## Manual Horizons acquisition client — added 2026-12-24
 
@@ -152,7 +152,7 @@ Each target is requested separately at the same UTC instant. The client rejects 
 
 **Verification status:** the client and CLI are implemented, and mocked-response regression tests have been added. This execution could not obtain a working GitHub checkout because DNS resolution for `github.com` failed; the full test suite and the new targeted tests were therefore not executed. No live Horizons request was completed. The response CSV assumptions, source signature/version, actual vector values, timing tolerance, accuracy and applicable redistribution terms remain unverified. No snapshot has been generated or published. The public observatory must continue to label its map as schematic.
 
-The API documentation defines `REF_PLANE=FRAME` and `REF_SYSTEM=ICRF` as explicit vector settings and documents TLIST calendar/JD input, TDB/UT time types and KM-S units ([NASA/JPL Horizons API v1.3](https://ssd-api.jpl.nasa.gov/doc/horizons.html)). This is the request contract used by the client, not evidence that a live acquisition has succeeded. These tests were run independently in Node.js during implementation. The full repository test suite and browser integration were not run in this execution.
+The API documentation defines `REF_PLANE=FRAME` and `REF_SYSTEM=ICRF` as explicit vector settings and documents TLIST calendar/JD input, TDB/UT time types and KM-S units ([NASA/JPL Horizons API v1.3](https://ssd-api.jpl.nasa.gov/doc/horizons.html)). This is the request contract used by the client, not evidence that a live acquisition has succeeded. The newly added acquisition-client tests have not yet been executed; the full repository test suite and browser integration were not run in this execution.
 
 
 ## JPL Horizons source and usage conditions — checked 2026-12-23
