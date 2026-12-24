@@ -537,3 +537,11 @@ This file is a chronological, evidence-based record of the repository's developm
 - Extend provenance/integrity metadata and assess applicable redistribution terms before publishing a dataset.
 - Add parent-relative satellite states only after a separate, explicit multi-origin frame schema is designed.
 - Keep the dashboard schematic until a validated snapshot is actually available and integrated.
+
+
+### 2026-12-24 — Dashboard typography and theme source audit
+
+- Re-fetched `styles.css`, `index.html`, `simulation/solar-observatory.mjs` and `simulation/settlement-terrain.mjs` from `main`.
+- Scanned all 63 explicit CSS `font-size` declarations: none contains a pixel size below 14px. Solar-map SVG label classes declare 14px; settlement canvas labels declare 14px or 20px.
+- Confirmed the stylesheet contains a system light-scheme override, a dark base token palette and a reduced-motion media query. The HTML entry remains Italian.
+- This is a source inspection only. It does not establish computed sizes, contrast, overflow, focus behavior or rendering at browser zoom/mobile breakpoints. No browser runtime was available.
