@@ -549,3 +549,29 @@ This file is a chronological, evidence-based record of the repository's developm
 - **Provenance wording follow-up:** commit `7664d4b` labels the Horizons v1.3 value as the documented API version (June 2025), not a version verified from a live response. The live response signature remains unverified.
 
 - **README command follow-up:** commit `5e5f90c` adds the explicit `node tools/fetch-horizons-snapshot.mjs --epoch=...` usage and records the local default output path and live-response/redistribution caveats.
+
+### 2026-12-25 — Horizons acquisition contract audit
+
+**Objective**
+- Recheck the latest ephemeris acquisition implementation against the current published JPL API contract before attempting any data publication.
+
+**Work performed**
+- Re-read the current main versions of the acquisition client, snapshot validator, CLI, related tests, astronomy catalogue, observatory renderer, stylesheet, README, scientific model and recent agent log.
+- Reviewed the JPL Horizons API documentation (API 1.3, June 2025) and current system manual (version 4.98e, 25 August 2026).
+- Confirmed the documented vector controls used by the client: EPHEM_TYPE=VECTORS, REF_PLANE=FRAME, REF_SYSTEM=ICRF, TIME_TYPE=UT, TLIST_TYPE=CAL, VEC_TABLE=2, VEC_CORR=NONE and OUT_UNITS=KM-S.
+- Identified one remaining acquisition-hardening issue: the current text-response parser extracts the $$SOE block but does not check the leading API VERSION and API SOURCE header. JPL explicitly instructs clients to check the API version and notes that HTTP 200 can still contain a Horizons-level input error. This must be addressed before trusting downloaded snapshots.
+- Reconfirmed that the public observatory still uses illustrative fixed orbital phases; no real ephemeris dataset is published or consumed by the interface.
+
+**Verification and limitations**
+- GitHub reads from the authorized repository and main succeeded.
+- Attempted a fresh shallow clone to run npm test; the execution environment could not resolve github.com (DNS failure) before checkout. No test command or browser test was run.
+- No live Horizons request or response was obtained. No coordinates were generated, changed or published.
+- The CSS audit from 24 December remains source-level only; computed typography, contrast, responsive overflow and runtime theme behavior have not been verified in a browser.
+
+**Git**
+- No application source changes and no commit was made in this audit.
+
+**Next steps**
+- Add strict API text-header/version validation and regression fixtures, then run the targeted acquisition tests and full Node suite from a working checkout.
+- Obtain and inspect a real Horizons response before creating any public snapshot.
+- Continue with body-centred satellite frames only after defining a separate multi-origin schema.
