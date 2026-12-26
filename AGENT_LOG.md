@@ -575,3 +575,29 @@ This file is a chronological, evidence-based record of the repository's developm
 - Add strict API text-header/version validation and regression fixtures, then run the targeted acquisition tests and full Node suite from a working checkout.
 - Obtain and inspect a real Horizons response before creating any public snapshot.
 - Continue with body-centred satellite frames only after defining a separate multi-origin schema.
+
+
+### 2026-12-26 — Horizons text-response contract review
+
+**Objective**
+- Verify the outstanding response-header hardening requirement against the current published NASA/JPL Horizons API documentation.
+
+**Work performed**
+- Re-inspected the current `main` branch, recent commits, repository tree, `simulation/horizons-client.mjs`, its focused tests, the manual acquisition CLI, README and recent project log.
+- Confirmed that the acquisition client still requests text output and currently extracts the `$$SOE` / `$$EOE` block without validating the leading `API VERSION` and `API SOURCE` lines.
+- Checked the JPL API documentation (API 1.3, June 2025). Its text-format contract explicitly places these two lines at the start of the response, says the API version must be checked, and warns that Horizons-level errors may be appended after an otherwise normal output block. The documentation also demonstrates that HTTP 200 alone is not sufficient evidence of a valid ephemeris.
+- Confirmed that the current acquisition client has no committed real-response fixture and that the repository does not yet publish a Horizons snapshot to the application.
+
+**Verification and limitations**
+- GitHub repository metadata, `main` branch head, recent commit history, recursive tree and relevant source files were read successfully.
+- Attempted a fresh shallow clone to run the focused and full Node test suites. The environment again failed DNS resolution for `github.com` before checkout; no Node test command or browser test could be run.
+- The JPL documentation was reachable and reviewed: https://ssd-api.jpl.nasa.gov/doc/horizons.html (API 1.3, June 2025; text response contract and error-handling notes).
+- No live Horizons request was made, no coordinates or snapshot were generated, and no application data or deployment was changed.
+
+**Git**
+- No source changes and no commit were made. The repository remains on `main`; no workflow, setting, credential or external service was touched.
+
+**Next steps**
+- Add strict text-header validation for the documented API version and source, reject trailing Horizons error reports, and add fixtures for valid headers, missing/changed headers and post-table errors.
+- Prefer a JSON response if it can be adopted without weakening vector parsing: the documented JSON `signature.version` and `signature.source` fields are more robust to validate than free-form text headers.
+- Execute the focused and full Node suites from a working checkout, then obtain a real response and verify parser behavior before considering any public ephemeris snapshot.
