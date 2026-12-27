@@ -601,3 +601,34 @@ This file is a chronological, evidence-based record of the repository's developm
 - Add strict text-header validation for the documented API version and source, reject trailing Horizons error reports, and add fixtures for valid headers, missing/changed headers and post-table errors.
 - Prefer a JSON response if it can be adopted without weakening vector parsing: the documented JSON `signature.version` and `signature.source` fields are more robust to validate than free-form text headers.
 - Execute the focused and full Node suites from a working checkout, then obtain a real response and verify parser behavior before considering any public ephemeris snapshot.
+
+
+### 2026-12-27 — Horizons JSON response integrity hardening
+
+**Objective**
+- Close the response-integrity gap identified in the 25–26 December audits before any ephemeris snapshot can be trusted.
+
+**Work performed**
+- Rechecked the current main branch and read the acquisition client, snapshot validator, CLI, focused tests, scientific model and existing log.
+- Reviewed the NASA/JPL Horizons API documentation. Its JSON response provides signature.version, signature.source and an optional error field; the documentation explicitly recommends checking the version because output formats may change.
+- Changed acquisition from text to JSON and added strict checks for documented API version 1.3, exact API source, API-level errors, result text and complete vector table.
+- Added regression cases for malformed JSON, missing/wrong API signature, explicit API errors, incomplete table blocks and trailing diagnostic text. The mocked fetch path checks the JSON Accept header.
+
+**Files changed**
+- simulation/horizons-client.mjs
+- simulation/tests/horizons-client.test.mjs
+- docs/SCIENTIFIC_MODEL.md
+- AGENT_LOG.md
+
+**Verification and limitations**
+- Changes were prepared against the exact current source files and the documented JSON response contract.
+- No local checkout or Node runtime was available in this execution; focused tests and npm test were not executed. Test pass status is unknown.
+- No live Horizons request was made. Actual response compatibility, vector epoch agreement, data accuracy and redistribution conditions remain unverified. No snapshot was generated or published; the dashboard remains schematic.
+
+**Git**
+- Repository writes are being performed directly on main; final head verification is pending.
+
+**Next steps**
+- Run the focused and full Node suites in a working checkout.
+- Obtain one real JSON response and inspect its signature, error field and vector table before attempting the complete nine-body acquisition.
+- Preserve the no-live-data status until a complete snapshot has been validated and independently checked.
