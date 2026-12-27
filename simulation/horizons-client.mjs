@@ -68,9 +68,9 @@ export function parseHorizonsVectorResponse(responseText, expectedTarget) {
   }
   if (typeof payload.result !== "string") throw new Error("Horizons JSON response has no text result");
   const responseBody = payload.result;
-  const start = responseBody.indexOf("$SOE");
-  const end = responseBody.indexOf("$EOE");
-  if (start < 0 || end <= start) throw new Error("Horizons response has no complete $SOE/$EOE data block");
+  const start = responseBody.indexOf("$$SOE");
+  const end = responseBody.indexOf("$$EOE");
+  if (start < 0 || end <= start) throw new Error("Horizons response has no complete $$SOE/$$EOE data block");
   const trailing = responseBody.slice(end + 5).trim();
   if (trailing && /error|warning|failed|not found|no ephemeris/i.test(trailing)) {
     throw new Error("Horizons result contains a trailing diagnostic: " + trailing.slice(0, 240));
