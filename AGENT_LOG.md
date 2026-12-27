@@ -626,9 +626,11 @@ This file is a chronological, evidence-based record of the repository's developm
 - No live Horizons request was made. Actual response compatibility, vector epoch agreement, data accuracy and redistribution conditions remain unverified. No snapshot was generated or published; the dashboard remains schematic.
 
 **Git**
-- Repository writes are being performed directly on main; final head verification is pending.
+- Commits on main: client `be2084f`, focused tests `069da06`, scientific-model documentation `5ae4062`, agent log `4dc58d2`, and a follow-up delimiter correction `612be3f`. The final file reads confirmed the JSON request/signature checks and the literal `$SOE` / `$EOE` delimiters.
 
 **Next steps**
 - Run the focused and full Node suites in a working checkout.
 - Obtain one real JSON response and inspect its signature, error field and vector table before attempting the complete nine-body acquisition.
 - Preserve the no-live-data status until a complete snapshot has been validated and independently checked.
+
+- **Post-write correction:** a source reread caught a JavaScript replacement-string escaping issue that had reduced the two `$$` table markers to `$`. Corrected both delimiters in commit `612be3f` and re-fetched the file to confirm the literal markers. A fresh shallow clone was attempted for runtime verification but DNS resolution for `github.com` failed; no tests were run.
