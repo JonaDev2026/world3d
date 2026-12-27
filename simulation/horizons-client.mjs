@@ -6,6 +6,9 @@
  */
 import { validateEphemerisSnapshot, HORIZONS_API } from "./ephemeris-snapshot.mjs";
 
+export const HORIZONS_DOCUMENTED_API_VERSION = "1.3";
+export const HORIZONS_API_SOURCE = "NASA/JPL Horizons API";
+
 export const HORIZONS_PLANET_TARGETS = Object.freeze([
   { id: "mercury", target: "199" },
   { id: "venus", target: "299" },
@@ -27,7 +30,7 @@ export function buildHorizonsVectorUrl(target, epochUtc) {
     throw new TypeError("epochUtc must be an ISO UTC timestamp with milliseconds");
   }
   const parameters = {
-    format: "text",
+    format: "json",
     COMMAND: "'" + target.target + "'",
     OBJ_DATA: "NO",
     MAKE_EPHEM: "YES",
@@ -50,11 +53,29 @@ export function buildHorizonsVectorUrl(target, epochUtc) {
 }
 
 export function parseHorizonsVectorResponse(responseText, expectedTarget) {
-  if (typeof responseText !== "string") throw new TypeError("Horizons response must be text");
-  const start = responseText.indexOf("$$SOE");
-  const end = responseText.indexOf("$$EOE");
-  if (start < 0 || end <= start) throw new Error("Horizons response has no complete $$SOE/$$EOE data block");
-  const rows = responseText.slice(start + 5, end).trim().split(/\r?\n/).filter(Boolean);
+  if (typeof responseText !== "string") throw new TypeError("Horizons response must be JSON text");
+  let payload;
+  try { payload = JSON.parse(responseText); }
+  catch { throw new Error("Horizons response is not valid JSON"); }
+  if (payload?.signature?.version !== HORIZONS_DOCUMENTED_API_VERSION) {
+    throw new Error("Unexpected Horizons API version: " + (payload?.signature?.version ?? "missing") + "; expected " + HORIZONS_DOCUMENTED_API_VERSION);
+  }
+  if (payload.signature.source !== HORIZONS_API_SOURCE) {
+    throw new Error("Horizons response signature source is missing or unexpected");
+  }
+  if (typeof payload.error === "string" && payload.error.trim()) {
+    throw new Error("Horizons API error: " + payload.error.trim());
+  }
+  if (typeof payload.result !== "string") throw new Error("Horizons JSON response has no text result");
+  const responseBody = payload.result;
+  const start = responseBody.indexOf("$SOE");
+  const end = responseBody.indexOf("$EOE");
+  if (start < 0 || end <= start) throw new Error("Horizons response has no complete $SOE/$EOE data block");
+  const trailing = responseBody.slice(end + 5).trim();
+  if (trailing && /error|warning|failed|not found|no ephemeris/i.test(trailing)) {
+    throw new Error("Horizons result contains a trailing diagnostic: " + trailing.slice(0, 240));
+  }
+  const rows = responseBody.slice(start + 5, end).trim().split(/\r?\n/).filter(Boolean);
   if (rows.length !== 1) throw new Error(`Expected exactly one state-vector row for ${expectedTarget.id}`);
   const columns = rows[0].split(",").map((value) => value.trim());
   if (columns.length < 8) throw new Error(`Incomplete vector row for ${expectedTarget.id}`);
@@ -87,7 +108,7 @@ export async function fetchHorizonsSnapshot({
   let commonJdTdb = null;
   for (const target of targets) {
     const url = buildHorizonsVectorUrl(target, epochUtc);
-    const response = await fetchImpl(url, { headers: { Accept: "text/plain" } });
+    const response = await fetchImpl(url, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error(`Horizons request failed for ${target.id}: HTTP ${response.status}`);
     const parsed = parseHorizonsVectorResponse(await response.text(), target);
     if (commonJdTdb === null) commonJdTdb = parsed.jdTdb;
@@ -103,7 +124,7 @@ export async function fetchHorizonsSnapshot({
     source: {
       provider: "NASA/JPL Horizons",
       api: HORIZONS_API,
-      query: JSON.stringify({ documentedApiVersion: "1.3 (2025 June)", requests: queryRecords })
+      query: JSON.stringify({ documentedApiVersion: HORIZONS_DOCUMENTED_API_VERSION, requests: queryRecords })
     },
     generatedAt: now().toISOString(),
     epoch: { jdTdb: commonJdTdb, isoUtc: new Date(epochUtc).toISOString() },
