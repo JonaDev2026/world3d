@@ -634,3 +634,35 @@ This file is a chronological, evidence-based record of the repository's developm
 - Preserve the no-live-data status until a complete snapshot has been validated and independently checked.
 
 - **Post-write correction:** a source reread caught a JavaScript replacement-string escaping issue that had reduced the two `$$` table markers to `$`. Corrected both delimiters in commit `612be3f` and re-fetched the file to confirm the literal markers. A fresh shallow clone was attempted for runtime verification but DNS resolution for `github.com` failed; no tests were run.
+
+
+### 2026-12-28 — Repository audit and Horizons integration checkpoint
+
+**Objective**
+- Reconstruct the current state from main, verify the latest ephemeris-acquisition work and identify the next safe engineering step.
+
+**Work performed**
+- Confirmed that main points to ed5d626be04075143c51b90ebc2e578b6c7e9e16 (28 December audit).
+- Re-read the current README, dashboard entry, astronomy model, schematic observatory renderer, ephemeris snapshot validator, Horizons acquisition client, focused test files, scientific overview and model specification.
+- Reviewed the recent commit chain: 4dc58d2 introduced JSON response-integrity hardening, 612be3f corrected the literal $$SOE / $$EOE delimiters, and ed5d626 recorded the correction and verification boundary.
+- Rechecked the official [JPL Horizons API documentation](https://ssd-api.jpl.nasa.gov/doc/horizons.html) and [Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html). The API documentation identifies version 1.3 (June 2025); the current manual identifies Horizons 4.98e (25 August 2026), describes the underlying DE440/DE441 reference ephemerides and explains that precision varies with object and epoch.
+
+**Verification and limitations**
+- GitHub reads confirmed the main ref and the source contents listed above.
+- Attempted a fresh shallow clone of this repository to execute npm test; the attempt failed before checkout because this environment could not resolve github.com through DNS. No Node tests ran, and no browser test was possible.
+- Static source review confirms the acquisition client requests JSON, checks the API signature/version, parses a single vector row per target, and rejects inconsistent returned TDB epochs. The snapshot validator enforces the declared frame and units. These are source observations, not runtime verification.
+- No live Horizons response was obtained. No ephemeris snapshot was generated or published. The public observatory map remains schematic and must not be described as live or as using current JPL positions.
+- The current acquisition target list covers the Sun-centred reference set of eight planets plus Pluto; the requested moon catalogue and synchronized satellite vectors are not yet integrated.
+- The client and validator remain untested against an actual service response in this environment. No claim of scientific validation is made.
+
+**Files changed**
+- None in application code. This audit entry is the only repository change.
+
+**Git**
+- Append-only log commit on main.
+
+**Next steps**
+- Restore a working Node checkout and run the focused Horizons tests followed by the full npm test suite.
+- Obtain and inspect a real, small Horizons JSON response before attempting a full body set; verify exact epoch/time-scale handling and parser compatibility.
+- Expand the acquisition catalogue to selected major moons only after their target identifiers and coverage are checked against JPL documentation.
+- Keep the dashboard's no-live-ephemeris status until a complete common-epoch snapshot has passed validation and is actually consumed by the renderer.
