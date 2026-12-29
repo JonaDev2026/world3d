@@ -666,3 +666,33 @@ This file is a chronological, evidence-based record of the repository's developm
 - Obtain and inspect a real, small Horizons JSON response before attempting a full body set; verify exact epoch/time-scale handling and parser compatibility.
 - Expand the acquisition catalogue to selected major moons only after their target identifiers and coverage are checked against JPL documentation.
 - Keep the dashboard's no-live-ephemeris status until a complete common-epoch snapshot has passed validation and is actually consumed by the renderer.
+
+
+### 2026-12-29 — Main-branch and ephemeris pipeline audit
+
+**Objective**
+- Reconstruct the current repository state and check the outstanding path from JPL Horizons acquisition to a trustworthy public observatory display.
+
+**Work performed**
+- Confirmed the repository default branch is `main` and inspected its current head, recursive tree and recent commit history. The current head is `5008239406a404f3e799e3f19fc873ecbe3fe750` (28 December 2026, “Record 28 December ephemeris integration audit”), whose parent is `ed5d626be04075143c51b90ebc2e578b6c7e9e16`.
+- Re-read the current Horizons acquisition client, snapshot validator, acquisition CLI, focused tests, approximate astronomy model, schematic observatory renderer, dashboard and package test command.
+- Confirmed the acquisition path requests one UTC input instant per target, asks Horizons for ICRF Cartesian vectors in km and km/s relative to the Sun, checks the documented JSON API signature, and rejects inconsistent returned TDB epochs. The schema validator requires a single common epoch and explicit provenance.
+- Confirmed the acquisition target list currently contains the Sun-centred eight-planet set plus Pluto. It does not yet include a synchronized major-moon catalogue.
+- Confirmed no generated `data/ephemeris/horizons-planets.json` snapshot is present in the repository tree and the dashboard renderer still uses fixed schematic orbital phases. The application therefore does not consume JPL vectors and must continue to label the map as schematic, not live.
+- Performed a source-level scan of all 63 CSS `font-size` declarations: the smallest declared value is 14px. This does not establish computed sizes for SVG/canvas labels or prove responsive layout and theme behavior in a browser.
+- Reviewed the official JPL [Horizons API documentation](https://ssd-api.jpl.nasa.gov/doc/horizons.html), which documents API version 1.3 (June 2025), and the [Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html), which identifies version 4.98e (25 August 2026) and describes the ephemeris reference-frame and uncertainty limitations.
+
+**Verification and limitations**
+- GitHub repository metadata, branch head, recent commits, recursive tree and the relevant source files were retrieved successfully.
+- Attempted a fresh shallow clone to run `npm test`; the attempt failed before checkout because this environment could not resolve `github.com` through DNS. No Node test command or browser test ran. Runtime test status remains unknown.
+- No live Horizons request was completed, no real response was inspected, and no snapshot was generated or published. The acquisition client remains unverified against a live response in this environment.
+- No changes were made to application code, deployment configuration, workflows, repository settings or external services.
+
+**Git**
+- This entry is an append-only audit record. No application commit was made during this run.
+
+**Next steps**
+- Restore a working Node checkout and run the focused Horizons/snapshot tests followed by the full `npm test` suite.
+- Obtain and inspect a real, small Horizons response before acquiring the complete planetary set; verify the exact returned epoch and parser behavior.
+- Only after a real snapshot passes validation, connect the renderer to that snapshot while retaining an explicit stale/offline state and a clearly separated approximate fallback.
+- Expand the satellite catalogue with separately documented body-centred frames rather than mixing incompatible origins in the existing heliocentric snapshot schema.
