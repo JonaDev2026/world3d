@@ -696,3 +696,35 @@ This file is a chronological, evidence-based record of the repository's developm
 - Obtain and inspect a real, small Horizons response before acquiring the complete planetary set; verify the exact returned epoch and parser behavior.
 - Only after a real snapshot passes validation, connect the renderer to that snapshot while retaining an explicit stale/offline state and a clearly separated approximate fallback.
 - Expand the satellite catalogue with separately documented body-centred frames rather than mixing incompatible origins in the existing heliocentric snapshot schema.
+
+### 2026-12-30 — Solar-system data pipeline and interface audit
+
+**Objective**
+- Reconstruct the current main state and reassess the next dependency blocking trustworthy real-system positions.
+
+**Work performed**
+- Confirmed the repository is public, the default branch is main, and the current head is 4dbe393d2a8b9e5c37596d9d118622b8b8d6c367 (29 December 2026, “Log 29 December ephemeris pipeline audit”).
+- Inspected the recursive repository tree and re-read package.json, simulation/astronomy.mjs, simulation/horizons-client.mjs, simulation/ephemeris-snapshot.mjs, the acquisition CLI, the two focused ephemeris test files, simulation/solar-observatory.mjs, index.html, and styles.css.
+- Confirmed the acquisition client is a manual, dependency-free fetch path for nine Sun-centred targets (eight planets plus Pluto), requesting ICRF Cartesian position/velocity vectors in km and km/s and requiring a common returned TDB epoch. The validator records source/query, generation time, epoch, frame and units.
+- Confirmed the repository tree still contains no data/ephemeris/horizons-planets.json snapshot. The dashboard continues to render fixed orbital phases and explicitly labels the map “Posizioni schematiche · nessuna effemeride live”. No current coordinates are being represented as live.
+- Confirmed the approximate Kepler module remains explicitly documented as an idealized two-body model, with caller-supplied mean anomaly and no common real-world epoch. It is not an N-body integration or precision ephemeris.
+- Rechecked the official JPL Horizons API documentation (https://ssd-api.jpl.nasa.gov/doc/horizons.html), which documents API version 1.3 (June 2025), JSON response signatures, vector output and query parameters. The JPL Horizons manual (https://ssd.jpl.nasa.gov/horizons/manual.html) describes reference frames and ephemeris uncertainty limitations.
+- Scanned the CSS font-size declarations: the smallest declared size is 14px. The existing stylesheet includes system-preference light-theme tokens and a reduced-motion rule; SVG labels in the solar-system renderer declare 14px. These are source-level findings only, not computed browser measurements.
+
+**Verification and limitations**
+- GitHub repository metadata, current main tree, recent commit history and the inspected source files were retrieved successfully.
+- package.json defines npm test as node --test simulation/tests/*.test.mjs. This execution environment did not provide a checked-out working tree/Node runtime for running that command; no test suite was executed in this audit.
+- No real Horizons response was acquired or inspected, and no snapshot was generated. The nine-target client remains unverified against the live service in this run.
+- No browser session was available for computed typography, contrast, keyboard interaction, responsive overflow or runtime light/dark theme checks.
+- The current ephemeris schema is Sun-centred. It cannot yet represent body-centred satellite vectors in the same snapshot without an explicit multi-origin schema and matching-frame handling. Major moons are not in the acquisition target catalogue.
+- No scientific validation or calibration claim is made.
+
+**Git**
+- Only this append-only audit entry was added. No application code, dataset, workflow, repository setting, deployment configuration or external service was changed.
+- Commit: recorded by the GitHub write operation for this log update.
+
+**Next steps**
+- Run the focused and full Node suites in a working checkout.
+- Obtain and inspect a real small Horizons JSON response, then verify the exact returned epoch and parser behavior before generating a planetary snapshot.
+- Design and test a separate, explicit body-centred frame model for selected major moons before expanding the acquisition catalogue.
+- Keep the dashboard’s schematic/no-live status until a complete, validated snapshot is actually consumed by the renderer.
