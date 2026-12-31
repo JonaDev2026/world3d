@@ -728,3 +728,29 @@ This file is a chronological, evidence-based record of the repository's developm
 - Obtain and inspect a real small Horizons JSON response, then verify the exact returned epoch and parser behavior before generating a planetary snapshot.
 - Design and test a separate, explicit body-centred frame model for selected major moons before expanding the acquisition catalogue.
 - Keep the dashboard’s schematic/no-live status until a complete, validated snapshot is actually consumed by the renderer.
+
+
+### 2026-12-31 — Repository and Horizons readiness check
+
+**Objective**
+- Reconstruct the latest main-branch state and determine whether the JPL acquisition path can now be verified end to end.
+
+**Work performed**
+- Re-read the current branch metadata, latest commit, recursive tree, package manifest, acquisition client, snapshot validator, acquisition CLI, focused tests, approximate orbital model, dashboard and stylesheet.
+- Confirmed main is at `5fe162fe9d582edb3c6da4e31b7c28f1d0975bdc`; the preceding commit is dated 30 December 2026 and records a pipeline audit. The repository still contains the nine-target Sun-centred acquisition client (eight planets plus Pluto), the versioned snapshot validator and focused tests.
+- Confirmed the repository tree still has no published `data/ephemeris/horizons-planets.json` snapshot. The dashboard continues to state that its positions are schematic and not live. No claim of current measured positions is warranted.
+- Rechecked the official JPL documentation. The Horizons API documentation identifies API version 1.3 (June 2025); the current manual identifies version 4.98e (25 August 2026), describes ICRF/DE440-441 conventions and emphasizes that printed numerical precision is not equivalent to physical certainty.
+
+**Verification and limitations**
+- GitHub metadata, main branch, recent commit history, recursive tree and source files were retrieved successfully.
+- Attempted to open a specifically parameterized live Horizons vector request for Earth at the current UTC instant. The web retrieval environment rejected the API URL as inaccessible; no Horizons response was obtained and no vector was parsed.
+- No working checkout or Node runtime was available through the repository connector. The focused tests and `npm test` were therefore not executed. No browser session was available for layout, theme, keyboard or computed-font verification.
+- No source code, data snapshot, workflow, repository setting, deployment setting or external service was changed. The previous explicit no-live-data status remains correct.
+
+**Git**
+- Append-only audit entry only. No application commit was made in this run.
+
+**Next steps**
+- Run the existing Node test suite in a working checkout.
+- Obtain a real Horizons JSON response through a working direct network client and verify its epoch/parser compatibility before publishing any snapshot.
+- Keep the renderer explicitly schematic until a validated, synchronized snapshot is consumed by the application.
