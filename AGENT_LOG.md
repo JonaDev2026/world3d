@@ -754,3 +754,34 @@ This file is a chronological, evidence-based record of the repository's developm
 - Run the existing Node test suite in a working checkout.
 - Obtain a real Horizons JSON response through a working direct network client and verify its epoch/parser compatibility before publishing any snapshot.
 - Keep the renderer explicitly schematic until a validated, synchronized snapshot is consumed by the application.
+
+
+### 2027-01-01 — Solar System observatory state and source recheck
+
+**Objective**
+- Reconstruct the latest main-branch state and retry the outstanding verification of the JPL Horizons acquisition path.
+
+**Work performed**
+- Confirmed the repository is public and its default branch is `main`. The latest commit returned by the repository's descending commit search is `08c9aa58e48a8beee1d050eb39610b981c0b81c2` (31 December 2026), which appends the previous readiness audit.
+- Re-read `AGENT_LOG.md`, `README.md`, `docs/SCIENTIFIC_MODEL.md`, `index.html`, `styles.css`, `simulation/horizons-client.mjs`, `simulation/ephemeris-snapshot.mjs`, and the package manifest.
+- Confirmed the current architecture still has a manual, sequential Horizons acquisition client for Mercury through Neptune and Pluto, a strict common-epoch heliocentric snapshot validator, and a CLI. The snapshot is not published or consumed by the browser renderer; the observatory continues to show schematic positions.
+- Confirmed the acquisition client requires a Horizons JSON signature/version, parses a single vector row per target, checks common TDB Julian Date values, and records the request URLs and frame/unit metadata. These checks are visible in source but are not a substitute for a real-response test.
+- Rechecked the official [JPL Horizons API documentation](https://ssd-api.jpl.nasa.gov/doc/horizons.html), which documents API version 1.3 (June 2025), and the [JPL Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html), currently identifying version 4.98e (25 August 2026). JPL documents vector output and configurable coordinate origins/reference frames; the chosen snapshot contract remains Sun-centred ICRF vectors in km and km/s at one TDB epoch.
+- Rechecked the [NASA Solar System facts](https://science.nasa.gov/solar-system/solar-system-facts/) for broad catalogue context. The present code catalogue remains narrower than the full system: it does not yet include synchronized natural satellites or a comprehensive dwarf-planet population.
+
+**Verification and limitations**
+- GitHub repository and file reads succeeded. The latest commit's full diff confirms that the 31 December commit changed only this log.
+- Retried a specifically parameterized live JPL Horizons vector request for Earth at the current run's UTC instant through the available web retrieval path. The endpoint was reported inaccessible; no response body or vector was obtained.
+- No working checkout or Node runtime was available through the repository connector. Neither focused tests nor `npm test` were executed. No browser session was available for runtime desktop/mobile, keyboard, theme, overflow or computed-font checks.
+- No published ephemeris snapshot was found in the inspected project documentation/state. The live application must therefore continue to label the orbital display as schematic and must not imply current measured positions.
+- The previous CSS minimum-14px finding remains a source-level audit only; computed SVG/canvas sizes and responsive layout have not been verified in a browser.
+- No application code, dataset, workflow, repository setting, deployment setting or external service was changed. No scientific validation or calibration claim is made.
+
+**Git**
+- This is an append-only audit entry. No application code commit was made during this run.
+
+**Next steps**
+- Obtain a working Node checkout/runtime and run the focused Horizons/snapshot tests followed by the complete `npm test` suite.
+- Obtain a real Horizons response through a direct network client and verify its parser and common-epoch handling before generating any snapshot.
+- Design an explicit multi-origin schema and tests for selected major moons; do not mix parent-relative vectors into the current Sun-centred frame.
+- Preserve the dashboard's schematic/no-live status until a complete validated snapshot is consumed by the renderer.
