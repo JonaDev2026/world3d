@@ -785,3 +785,34 @@ This file is a chronological, evidence-based record of the repository's developm
 - Obtain a real Horizons response through a direct network client and verify its parser and common-epoch handling before generating any snapshot.
 - Design an explicit multi-origin schema and tests for selected major moons; do not mix parent-relative vectors into the current Sun-centred frame.
 - Preserve the dashboard's schematic/no-live status until a complete validated snapshot is consumed by the renderer.
+
+### 2027-01-02 — Solar System observatory audit and Horizons retry
+
+**Objective**
+- Reconstruct the current main-branch state, verify the current source/documentation boundary, and retry the outstanding live Horizons response check.
+
+**Work performed**
+- Confirmed that the repository branch search returns `main`. The current head is `bf52d2a684aee4c8bed2455a35a253c30305b08d`, dated 1 January 2027; its diff is an append-only update to this log.
+- Re-read `index.html`, `README.md`, `AGENT_LOG.md`, `docs/SCIENTIFIC_MODEL.md`, `simulation/astronomy.mjs`, `simulation/solar-observatory.mjs`, `simulation/ephemeris-snapshot.mjs`, `simulation/horizons-client.mjs`, `tools/fetch-horizons-snapshot.mjs`, `styles.css`, `science.html` and `package.json`.
+- Confirmed the Kepler module remains an approximate two-body calculation driven by caller-supplied mean anomaly. It has no shared real-world epoch and is not an N-body integrator or precision ephemeris.
+- Confirmed the manual Horizons client still requests nine heliocentric targets (Mercury through Neptune and Pluto), checks the JSON signature and one vector row per target, and requires a common returned TDB epoch. The snapshot contract uses Sun-centred origin `500@10`, ICRF frame, and km / km/s units.
+- Confirmed the application source still labels its map positions schematic and explicitly says there is no live ephemeris. The repository documentation states that no snapshot is published or consumed by the renderer.
+- Rechecked the source-level CSS declarations: the smallest numeric `font-size` declaration found in `styles.css` is 14px; the smallest declaration found in `science.html` is also 14px. This is a source scan, not computed browser verification; SVG/canvas effective text size, overflow and mobile layout remain unverified.
+- Rechecked the official [NASA/JPL Horizons API documentation](https://ssd-api.jpl.nasa.gov/doc/horizons.html), which documents API version 1.3 (June 2025), and the [Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html), which currently identifies version 4.98e (25 August 2026). The API documentation specifies vector output, time scales, reference frames and output units.
+
+**Verification and limitations**
+- GitHub branch, commit and file reads succeeded.
+- Retried a specifically parameterized Earth vector request for 2027-01-02 09:44:37 UTC using the current client settings. The available web retrieval path returned an inaccessible-endpoint error; no response body, vector or parser compatibility was verified.
+- `package.json` declares `npm test` as `node --test simulation/tests/*.test.mjs`. No checked-out working tree or Node execution environment was available through the GitHub connector, so neither focused tests nor the full suite were run.
+- No browser runtime was available. Desktop/mobile rendering, computed minimum font sizes, SVG/canvas labels, keyboard navigation, reduced motion, theme switching and persistence were not browser-tested.
+- No published ephemeris snapshot was identified in the inspected documentation/state. The current map must remain schematic; no current positions may be claimed.
+- No code, dataset, workflow, repository setting, Pages setting or external service was changed. No scientific validation or calibration claim is made.
+
+**Git**
+- Append-only audit entry committed to `main` as a log-only change. No application-code commit or push of an untested feature was made.
+
+**Next steps**
+- Obtain a working Node checkout/runtime and run the focused Horizons/snapshot tests followed by the full `npm test` suite.
+- Verify a real Horizons JSON response through a direct network client before generating any snapshot.
+- Design an explicit multi-origin schema and tests for selected major moons before adding parent-relative satellite states.
+- Preserve the schematic/no-live status until a complete validated snapshot is consumed by the renderer.
